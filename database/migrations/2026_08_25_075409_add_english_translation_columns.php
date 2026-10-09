@@ -44,7 +44,7 @@ return new class extends Migration
 
         Schema::table('galleries', function (Blueprint $table) {
             $table->string('title_en')->nullable()->after('title');
-            $table->text('description_en')->nullable()->after('description');
+            $table->text('description_en')->nullable();
         });
     }
 
