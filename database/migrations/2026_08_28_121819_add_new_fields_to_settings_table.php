@@ -1,0 +1,32 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('settings', function (Blueprint $table) {
+            $table->string('motto')->nullable();
+            $table->text('announcement')->nullable();
+            $table->longText('history')->nullable();
+            $table->text('branch_locations')->nullable();
+            $table->string('organizational_structure')->nullable();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('settings', function (Blueprint $table) {
+            $table->dropColumn(['motto', 'announcement', 'history', 'branch_locations', 'organizational_structure']);
+        });
+    }
+};
