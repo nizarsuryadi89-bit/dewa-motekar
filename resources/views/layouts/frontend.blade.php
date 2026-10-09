@@ -22,9 +22,6 @@
             display: none !important;
         }
 
-        .swiper-pagination-bullet-active {
-            background-color: #3b82f6 !important;
-        }
     </style>
 </head>
 
@@ -85,7 +82,7 @@
 
     <!-- Announcement Marquee -->
     @if($setting?->getTranslation('announcement'))
-        <div class="bg-yellow-500 text-yellow-900 text-sm py-1.5 overflow-hidden relative z-40" style="z-index: 55;">
+        <div class="bg-gold-light text-amber-950 text-sm py-1.5 overflow-hidden relative z-40" style="z-index: 55;">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <marquee behavior="scroll" direction="left" class="font-semibold">
                     {{ $setting->getTranslation('announcement') }}
@@ -97,9 +94,9 @@
     <!-- Navigation -->
     <div x-data="{ scrolled: false, mobileMenuOpen: false }" @scroll.window="scrolled = (window.pageYOffset > 50)"
         class="transition-all duration-300 z-50 w-full pointer-events-none"
-        :class="scrolled ? 'fixed top-0 bg-[#990000] shadow-lg px-0' : '{{ request()->routeIs('home') ? 'absolute mt-10 md:mt-12 px-0 md:px-4 lg:px-8' : 'relative bg-[#990000] shadow-md px-0' }}'">
-        <nav class="mx-auto transition-all duration-300 pointer-events-auto text-white"
-            :class="scrolled ? 'max-w-full rounded-none bg-transparent shadow-none' : 'max-w-7xl {{ request()->routeIs('home') ? 'bg-black md:bg-[#990000] md:rounded-full shadow-2xl' : 'bg-transparent' }}'">
+        :class="scrolled ? 'fixed top-0 px-0' : '{{ request()->routeIs('home') ? 'absolute mt-10 md:mt-12 px-0 md:px-4 lg:px-8' : 'relative px-0' }}'">
+        <nav class="site-nav mx-auto transition-all duration-300 pointer-events-auto text-white"
+            :class="scrolled ? 'max-w-full rounded-none' : '{{ request()->routeIs('home') ? 'max-w-7xl md:rounded-full' : 'max-w-full' }}'">
             <div class="px-4 md:px-8 max-w-7xl mx-auto">
                 <div class="flex items-center justify-between transition-all duration-300"
                     :class="scrolled ? 'h-16 lg:h-20' : 'h-20'">
@@ -124,13 +121,13 @@
 
                     <!-- Main Menu -->
                     <div class="hidden lg:flex items-center text-sm font-bold tracking-wide">
-                        <a href="/" class="text-white hover:text-yellow-300 transition px-3">{{ __('Beranda') }}</a>
+                        <a href="/" class="text-white hover:text-gold-light transition px-3">{{ __('Beranda') }}</a>
 
                         <!-- Profil Dropdown -->
                         <div class="relative group px-3" x-data="{ dropdownOpen: false }"
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
-                                class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4">
+                                class="text-white hover:text-gold-light transition flex items-center focus:outline-none py-4">
                                 {{ __('Profil') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -154,7 +151,7 @@
                         <div class="relative group px-3" x-data="{ dropdownOpen: false }"
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
-                                class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4 whitespace-nowrap">
+                                class="text-white hover:text-gold-light transition flex items-center focus:outline-none py-4 whitespace-nowrap">
                                 {{ __('Program dan Agenda') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -174,7 +171,7 @@
                         <div class="relative group px-3" x-data="{ dropdownOpen: false }"
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
-                                class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4">
+                                class="text-white hover:text-gold-light transition flex items-center focus:outline-none py-4">
                                 {{ __('Pelayanan') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -200,7 +197,7 @@
                         <div class="relative group px-3" x-data="{ dropdownOpen: false }"
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
-                                class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4 whitespace-nowrap">
+                                class="text-white hover:text-gold-light transition flex items-center focus:outline-none py-4 whitespace-nowrap">
                                 {{ __('Data Nonoman') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -220,7 +217,7 @@
 
                         <!-- Tombol Daftar Member -->
                         <div class="px-3 ml-2">
-                            <a href="{{ route('registration.create') }}" class="bg-yellow-400 text-black px-5 py-2 rounded-full font-bold hover:bg-yellow-300 transition-colors shadow-md border border-yellow-500 whitespace-nowrap">
+                            <a href="{{ route('registration.create') }}" class="site-button site-button--gold px-5 py-2 whitespace-nowrap">
                                 {{ __('Daftar Member') }}
                             </a>
                         </div>
@@ -229,7 +226,7 @@
                     <!-- Search Icon & Mobile Toggle -->
                     <div class="flex items-center">
                         <button type="button" @click="$dispatch('open-search')"
-                            class="text-white hover:text-yellow-300 transition focus:outline-none hidden md:block">
+                            class="text-white hover:text-gold-light transition focus:outline-none hidden md:block">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                     d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -239,7 +236,7 @@
                         <!-- Mobile menu button -->
                         <div class="lg:hidden ml-4">
                             <button @click="mobileMenuOpen = !mobileMenuOpen" type="button"
-                                class="inline-flex items-center justify-center p-2 rounded-md text-white hover:text-yellow-300 focus:outline-none">
+                                class="inline-flex items-center justify-center p-2 rounded-md text-white hover:text-gold-light focus:outline-none">
                                 <svg class="h-7 w-7" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                                     <path :class="{'hidden': mobileMenuOpen, 'inline-flex': !mobileMenuOpen }"
                                         class="inline-flex" stroke-linecap="round" stroke-linejoin="round"
@@ -256,7 +253,7 @@
 
             <!-- Mobile Menu -->
             <div x-show="mobileMenuOpen" x-cloak class="lg:hidden border-t border-upi-red-dark">
-                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-upi-red h-[70vh] overflow-y-auto rounded-b-2xl">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 h-[70vh] overflow-y-auto rounded-b-2xl">
                     <a href="/"
                         class="block px-3 py-2 rounded-md text-base font-medium hover:bg-upi-red-dark">{{ __('messages.home') }}</a>
 
@@ -348,7 +345,7 @@
                     </div>
                     
                     <div class="px-3 mt-4 mb-2">
-                        <a href="{{ route('registration.create') }}" class="block w-full text-center bg-yellow-400 text-black px-4 py-3 rounded-md font-bold hover:bg-yellow-300 transition shadow">
+                        <a href="{{ route('registration.create') }}" class="site-button site-button--gold w-full px-4 py-3">
                             {{ __('Daftar Member') }}
                         </a>
                     </div>
@@ -363,7 +360,7 @@
             <div class="max-w-7xl mx-auto">
                 <div class="px-4 md:px-8 flex items-center space-x-2">
                     <a href="{{ route('home') }}"
-                        class="hover:text-yellow-300 transition opacity-90">{{ __('Beranda') }}</a>
+                        class="hover:text-gold-light transition opacity-90">{{ __('Beranda') }}</a>
                     <span class="opacity-60 text-xs mx-1">&#10095;</span>
                     <span class="text-white font-semibold">@yield('title', __('Halaman'))</span>
                 </div>
@@ -428,7 +425,7 @@
                                         class="block w-full rounded-md border-0 bg-white py-3.5 px-4 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-upi-red sm:text-sm sm:leading-6">
                                 </div>
                                 <button type="submit"
-                                    class="w-full rounded-md bg-[#990000] hover:bg-red-800 px-4 py-3.5 text-sm font-bold text-white shadow-md transition">{{ __('Cari') }}</button>
+                                    class="site-button site-button--wine w-full px-4 py-3.5 text-sm">{{ __('Cari') }}</button>
                             </form>
                         </div>
                     </div>
@@ -437,7 +434,7 @@
         </div>
     </div>
     <!-- Footer -->
-    <footer class="bg-black text-gray-400 pt-16 pb-0 transition-colors duration-300 font-sans relative">
+    <footer class="site-footer text-gray-400 pt-16 pb-0 transition-colors duration-300 font-sans relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
                 <!-- Left: Logo & Social -->
@@ -535,7 +532,7 @@
                     &copy; {{ date('Y') }} - {{ $setting?->site_name ?? 'Dewa Motekar' }}
                 </p>
                 <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
-                    class="absolute right-0 -top-6 w-10 h-10 bg-yellow-400 hover:bg-yellow-500 rounded-full flex items-center justify-center text-black shadow-lg transition">
+                    class="site-button site-button--gold absolute right-0 -top-6 w-10 h-10">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7">
                         </path>

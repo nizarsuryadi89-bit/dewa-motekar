@@ -8,5 +8,173 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --color-upi-red: #a6192e;
     --color-upi-red-dark: #8a1324;
+    --color-gold: #b08b48;
+    --color-gold-light: #e3cea2;
 }
 @custom-variant dark (&:where(.dark, .dark *));
+
+@layer components {
+    .site-nav {
+        position: relative;
+        background: linear-gradient(115deg, #641c28, #821f2e 55%, #651923);
+        box-shadow: 0 8px 30px rgb(35 10 17 / 16%);
+    }
+
+    .site-nav::before,
+    .site-feature-card::before,
+    .site-footer::before {
+        content: '';
+        position: absolute;
+        height: 1px;
+        pointer-events: none;
+        background: linear-gradient(90deg, transparent, rgb(227 206 162 / 50%), transparent);
+    }
+
+    .site-nav::before {
+        top: 0;
+        left: 2.5rem;
+        right: 2.5rem;
+    }
+
+    .gold-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgb(176 139 72 / 55%), rgb(227 206 162 / 65%), transparent);
+    }
+
+    .site-feature-card {
+        position: relative;
+        background: linear-gradient(135deg, #7b2532, #631b27);
+        box-shadow: 0 12px 32px rgb(40 14 21 / 13%);
+        transition: box-shadow 250ms ease, transform 250ms ease;
+    }
+
+    .site-feature-card::before {
+        top: 0;
+        left: 1.5rem;
+        right: 1.5rem;
+    }
+
+    .site-feature-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 36px rgb(40 14 21 / 17%);
+    }
+
+    .site-news {
+        background: linear-gradient(120deg, #6d1c2a, #571722);
+    }
+
+    .site-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 1px solid rgb(176 139 72 / 25%);
+        border-radius: 999px;
+        font-weight: 600;
+        line-height: 1.5;
+        text-decoration: none;
+        box-shadow: 0 3px 12px rgb(35 10 17 / 7%);
+        transition: color 250ms ease, background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease, transform 250ms ease;
+    }
+
+    .site-button:hover {
+        transform: translateY(-1px);
+        border-color: rgb(176 139 72 / 45%);
+        box-shadow: 0 5px 16px rgb(35 10 17 / 11%);
+    }
+
+    .site-button:focus-visible,
+    .site-slider-control:focus-visible {
+        outline: 2px solid var(--color-gold-light);
+        outline-offset: 4px;
+    }
+
+    .site-button--gold {
+        color: #45252a;
+        background: linear-gradient(115deg, #e0ca96, #f0e1bc 55%, #dfc794);
+    }
+
+    .site-button--light {
+        color: #672333;
+        background: linear-gradient(115deg, #f7f1e6, #fffaf0);
+    }
+
+    .site-button--wine {
+        color: #fff9f0;
+        background: linear-gradient(115deg, #822f40, #692532);
+    }
+
+    .site-button--glass {
+        color: #fff9f0;
+        border-color: rgb(227 206 162 / 35%);
+        background-color: rgb(255 249 240 / 5%);
+    }
+
+    .site-button--glass:hover {
+        border-color: rgb(227 206 162 / 55%);
+        background-color: rgb(255 249 240 / 10%);
+    }
+
+    .site-button--muted {
+        color: #696367;
+        border-color: #dedadc;
+        background-color: #eeebed;
+        box-shadow: none;
+    }
+
+    .site-slider-control {
+        color: #fff9f0;
+        border: 1px solid rgb(227 206 162 / 18%);
+        background-color: rgb(20 10 15 / 12%);
+        transition: border-color 250ms ease, background-color 250ms ease;
+    }
+
+    .site-slider-control:hover {
+        border-color: rgb(227 206 162 / 45%);
+        background-color: rgb(255 249 240 / 8%);
+    }
+
+    .site-footer {
+        background: linear-gradient(135deg, #161015, #110d10);
+    }
+
+    .site-footer::before {
+        top: 0;
+        left: 10%;
+        right: 10%;
+    }
+
+    .swiper-bullet-berita {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin: 0 4px;
+        border-radius: 999px;
+        background-color: rgb(227 206 162 / 25%);
+        cursor: pointer;
+        transition: width 250ms ease, background-color 250ms ease;
+    }
+
+    .swiper-bullet-berita-active {
+        width: 18px;
+        background-color: var(--color-gold-light);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .site-button,
+        .site-feature-card,
+        .site-slider-control,
+        .swiper-bullet-berita {
+            transition: none;
+        }
+
+        .site-button:hover,
+        .site-feature-card:hover {
+            transform: none;
+        }
+    }
+}
+
+.swiper-pagination .swiper-pagination-bullet-active {
+    background-color: var(--color-gold-light);
+}

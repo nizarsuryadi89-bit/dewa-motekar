@@ -20,6 +20,7 @@
                             <div class="absolute inset-0 flex items-center">
                                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
                                     <div class="w-full md:w-[60%] lg:w-[50%]">
+                                        <div aria-hidden="true" class="gold-divider w-20 mb-7"></div>
                                         @if($slider->getTranslation('title'))
                                         <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-4 leading-tight tracking-tight">{{ $slider->getTranslation('title') }}</h2>
                                         @endif
@@ -28,7 +29,7 @@
                                         @endif
                                         
                                         <div class="flex space-x-4">
-                                            <a href="#" class="inline-flex items-center justify-center px-6 py-3 bg-white text-upi-red font-bold rounded shadow-md hover:bg-gray-100 transition duration-300">
+                                            <a href="#" class="site-button site-button--light px-6 py-3">
                                                 {{ __('Lihat Selengkapnya') }}
                                             </a>
                                         </div>
@@ -42,10 +43,10 @@
                 
                 <!-- Custom Navigation Buttons (Left and Right Edges) -->
                 <div class="absolute inset-y-0 left-0 right-0 z-20 flex items-center justify-between px-4 md:px-8 pointer-events-none">
-                    <button class="hero-prev w-12 h-12 flex items-center justify-center rounded-full bg-black/20 hover:bg-black/50 text-white transition focus:outline-none pointer-events-auto backdrop-blur-sm">
+                    <button class="hero-prev site-slider-control w-12 h-12 flex items-center justify-center rounded-full pointer-events-auto backdrop-blur-sm">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                     </button>
-                    <button class="hero-next w-12 h-12 flex items-center justify-center rounded-full bg-black/20 hover:bg-black/50 text-white transition focus:outline-none pointer-events-auto backdrop-blur-sm">
+                    <button class="hero-next site-slider-control w-12 h-12 flex items-center justify-center rounded-full pointer-events-auto backdrop-blur-sm">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                     </button>
                 </div>
@@ -62,19 +63,19 @@
         <div class="max-w-7xl mx-auto">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <!-- Left Box -->
-                <div class="bg-[#990000] rounded-2xl flex items-center justify-center p-8 sm:p-12 shadow-xl hover:bg-red-900 transition duration-300 transform hover:-translate-y-1 min-h-[160px] md:min-h-[220px]">
+                <div class="site-feature-card rounded-2xl flex items-center justify-center p-8 sm:p-12 min-h-[160px] md:min-h-[220px]">
                     <h3 class="text-xl md:text-3xl font-bold text-white text-center uppercase tracking-widest">{{ __("Pelatihan") }}</h3>
                 </div>
                 
                 <!-- Middle Box (Motto) -->
-                <div class="bg-[#990000] rounded-2xl flex items-center justify-center p-6 sm:p-10 shadow-xl text-center hover:bg-red-900 transition duration-300 transform hover:-translate-y-1 min-h-[160px] md:min-h-[220px]">
+                <div class="site-feature-card rounded-2xl flex items-center justify-center p-6 sm:p-10 text-center min-h-[160px] md:min-h-[220px]">
                     <p class="text-white text-sm md:text-lg leading-relaxed font-medium">
                         {{ $setting?->getTranslation('motto') ?: __('Melestarikan kearifan lokal melalui seni dan budaya, serta membangun generasi yang kreatif dan inovatif dalam menjawab tantangan global.') }}
                     </p>
                 </div>
                 
                 <!-- Right Box -->
-                <div class="bg-[#990000] rounded-2xl flex items-center justify-center p-8 sm:p-12 shadow-xl hover:bg-red-900 transition duration-300 transform hover:-translate-y-1 min-h-[160px] md:min-h-[220px]">
+                <div class="site-feature-card rounded-2xl flex items-center justify-center p-8 sm:p-12 min-h-[160px] md:min-h-[220px]">
                     <h3 class="text-xl md:text-3xl font-bold text-white text-center uppercase tracking-widest">{{ __("Pertunjukan") }}</h3>
                 </div>
             </div>
@@ -82,7 +83,7 @@
     </div>
     <!-- Berita Section -->
     @if($articles->count() > 0)
-    <section id="berita" class="relative bg-[#8c0000] overflow-hidden">
+    <section id="berita" class="site-news relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
             <div class="swiper beritaSwiper">
                 <div class="swiper-wrapper">
@@ -91,7 +92,7 @@
                         <div class="flex flex-col-reverse md:flex-row items-center md:items-stretch justify-between gap-8 md:gap-16">
                             <!-- Left: Content -->
                             <div class="w-full md:w-1/2 flex flex-col justify-center">
-                                <h4 class="text-yellow-400 text-xl font-bold mb-4 md:mb-6">{{ __('messages.latest_news') ?? 'Berita Terbaru' }}</h4>
+                                <h4 class="text-gold-light text-xl font-semibold mb-4 md:mb-6">{{ __('messages.latest_news') ?? 'Berita Terbaru' }}</h4>
                                 <h2 class="text-3xl md:text-5xl font-bold text-white mb-4 md:mb-6 leading-tight">{{ $article->getTranslation('title') }}</h2>
                                 
                                 @if($article->getTranslation('content'))
@@ -101,7 +102,7 @@
                                 @endif
                                 
                                 <div>
-                                    <a href="{{ route('article.show', $article->slug) }}" class="inline-block bg-[#aa0000] hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300">
+                                    <a href="{{ route('article.show', $article->slug) }}" class="site-button site-button--glass py-3 px-8">
                                         {{ __('Selengkapnya') }}
                                     </a>
                                 </div>
@@ -142,7 +143,7 @@
                 <!-- Agenda UPI -->
                 <div>
                     <div class="flex items-center space-x-3 mb-6">
-                        <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <h2 class="text-2xl font-bold text-gray-900">{{ __('messages.event_agenda') ?? 'Agenda UPI' }}</h2>
                     </div>
                     
@@ -157,17 +158,17 @@
                         @endif
                     </div>
                     
-                    <a href="#" class="inline-block bg-[#990000] hover:bg-red-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition duration-300 shadow-md">{{ __('Lihat Semua Agenda') }}</a>
+                    <a href="#" class="site-button site-button--wine py-2.5 px-6 text-sm">{{ __('Lihat Semua Agenda') }}</a>
                 </div>
 
                 <!-- Pengumuman & Jadwal Latihan -->
                 <div>
                     <div class="flex items-center space-x-3 mb-4">
-                        <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                        <svg class="w-6 h-6 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                         <h2 class="text-2xl font-bold text-gray-900">{{ __('Pengumuman & Jadwal Latihan') }}</h2>
                     </div>
                     
-                    <div class="w-full h-[2px] bg-[#990000] mb-8"></div>
+                    <div aria-hidden="true" class="gold-divider w-full mb-8"></div>
                     
                     <div class="space-y-6 mb-8 min-h-[60px]">
                         @if($setting?->getTranslation('announcement'))
@@ -227,7 +228,7 @@
                                 <span class="text-xs font-semibold text-yellow-600 uppercase tracking-widest">{{ __('messages.award') }}</span>
                             </div>
                         @endif
-                        <div class="absolute top-4 right-4 bg-yellow-400 text-yellow-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
+                        <div class="absolute top-4 right-4 bg-gold-light text-amber-950 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
                             {{ $achievement->year }}
                         </div>
                     </div>
@@ -314,20 +315,10 @@
                 bulletClass: 'swiper-bullet-berita',
                 bulletActiveClass: 'swiper-bullet-berita-active',
                 renderBullet: function (index, className) {
-                    return '<span class="' + className + ' inline-block w-3 h-3 rounded-full bg-red-900 mx-1 cursor-pointer transition-all duration-300"></span>';
+                    return '<span class="' + className + '"></span>';
                 }
             },
         });
-        
-        // Add specific style for the active bullet
-        const style = document.createElement('style');
-        style.innerHTML = `
-            .swiper-bullet-berita-active {
-                background-color: #3b82f6 !important; /* Blue active dot like in reference */
-                transform: scale(1.2);
-            }
-        `;
-        document.head.appendChild(style);
     });
 </script>
 @endpush
