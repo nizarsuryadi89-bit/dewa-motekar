@@ -1,13 +1,13 @@
 @extends("layouts.frontend")
 
-@section("title", "Data Nonoman")
+@section('title', __('Data Nonoman'))
 
 @section('content')
 <!-- Header Nonoman -->
 <div class="bg-gray-900 dark:bg-black py-12 md:py-16 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight uppercase mb-3">Data Nonoman {{ $category ? '- ' . ucfirst($category) : '' }}</h1>
-        <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">Tim di balik Dewa Motekar.</p>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight uppercase mb-3">{{ __('Data Nonoman') }} {{ $category ? '- ' . __(ucfirst($category)) : '' }}</h1>
+        <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">{{ __('Tim di balik Dewa Motekar.') }}</p>
     </div>
 </div>
 
@@ -29,23 +29,23 @@
                 </div>
 
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ $staff->name }}</h3>
-                @if($staff->position)
-                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $staff->position }}</p>
+                @if($staff->getTranslation('position'))
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $staff->getTranslation('position') }}</p>
                 @endif
                 <span class="mt-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
                     {{ $staff->category == 'sanggar' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
                     {{ $staff->category == 'manajemen' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : '' }}
                     {{ $staff->category == 'karyawan' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : '' }}
                 ">
-                    {{ ucfirst($staff->category) }}
+                    {{ __(ucfirst($staff->category)) }}
                 </span>
             </div>
             @endforeach
         </div>
         @else
         <div class="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Belum ada data</h3>
-            <p class="text-gray-500 dark:text-gray-400">Data staff / nonoman belum ditambahkan.</p>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ __('Belum ada data') }}</h3>
+            <p class="text-gray-500 dark:text-gray-400">{{ __('Data staff / nonoman belum ditambahkan.') }}</p>
         </div>
         @endif
         

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Setting;
 
 class ProfileController extends Controller
 {
@@ -13,44 +13,47 @@ class ProfileController extends Controller
 
     public function about()
     {
-        $setting = \App\Models\Setting::first();
+        $setting = Setting::first();
+
         return view('page', [
-            'title' => 'Selayang Pandang',
-            'content' => $setting?->about_us ?? 'Belum ada data.',
-            'image' => null
+            'title' => __('Selayang Pandang'),
+            'content' => $setting?->getTranslation('about_us') ?: __('Belum ada data.'),
+            'image' => null,
         ]);
     }
 
     public function structure()
     {
-        $setting = \App\Models\Setting::first();
+        $setting = Setting::first();
+
         return view('page', [
-            'title' => 'Struktur Organisasi',
+            'title' => __('Struktur Organisasi'),
             'content' => '',
-            'image' => $setting?->organizational_structure
+            'image' => $setting?->organizational_structure,
         ]);
     }
 
     public function visionMission()
     {
-        $setting = \App\Models\Setting::first();
-        $content = "<h3>Visi</h3><p>" . nl2br(e($setting?->vision ?? '-')) . "</p>";
-        $content .= "<h3>Misi</h3><p>" . nl2br(e($setting?->mission ?? '-')) . "</p>";
-        
+        $setting = Setting::first();
+        $content = '<h3>'.__('Visi').'</h3><p>'.nl2br(e($setting?->getTranslation('vision') ?: '-')).'</p>';
+        $content .= '<h3>'.__('Misi').'</h3><p>'.nl2br(e($setting?->getTranslation('mission') ?: '-')).'</p>';
+
         return view('page', [
-            'title' => 'Visi & Misi',
+            'title' => __('Visi & Misi'),
             'content' => $content,
-            'image' => null
+            'image' => null,
         ]);
     }
 
     public function history()
     {
-        $setting = \App\Models\Setting::first();
+        $setting = Setting::first();
+
         return view('page', [
-            'title' => 'Sejarah',
-            'content' => $setting?->history ?? 'Belum ada data.',
-            'image' => null
+            'title' => __('Sejarah'),
+            'content' => $setting?->getTranslation('history') ?: __('Belum ada data.'),
+            'image' => null,
         ]);
     }
 }

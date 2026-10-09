@@ -3,7 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ScheduleResource\Pages;
-use App\Filament\Resources\ScheduleResource\RelationManagers;
 use App\Models\Schedule;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -11,7 +10,6 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ScheduleResource extends Resource
 {
@@ -42,12 +40,16 @@ class ScheduleResource extends Resource
         if (auth()->user()->role === 'pelatih') {
             return parent::getEloquentQuery()->where('user_id', auth()->id());
         }
+
         return parent::getEloquentQuery();
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+
     protected static ?string $navigationGroup = 'Data Master';
+
     protected static ?string $modelLabel = 'Jadwal Latihan';
+
     protected static ?string $pluralModelLabel = 'Jadwal Latihan';
 
     public static function form(Form $form): Form
@@ -75,8 +77,14 @@ class ScheduleResource extends Resource
                 Forms\Components\TextInput::make('activity')
                     ->label('Kegiatan / Kelas')
                     ->required(),
+                Forms\Components\TextInput::make('activity_en')
+                    ->label('Kegiatan / Kelas (EN)')
+                    ->maxLength(255),
                 Forms\Components\TextInput::make('location')
                     ->label('Lokasi Latihan'),
+                Forms\Components\TextInput::make('location_en')
+                    ->label('Lokasi Latihan (EN)')
+                    ->maxLength(255),
                 Forms\Components\Select::make('user_id')
                     ->label('Pelatih')
                     ->relationship('user', 'name', fn ($query) => $query->where('role', 'pelatih'))

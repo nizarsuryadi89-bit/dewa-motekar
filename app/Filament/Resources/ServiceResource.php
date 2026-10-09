@@ -3,15 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ServiceResource\Pages;
-use App\Filament\Resources\ServiceResource\RelationManagers;
 use App\Models\Service;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class ServiceResource extends Resource
 {
@@ -23,6 +20,7 @@ class ServiceResource extends Resource
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+
     protected static ?string $navigationGroup = 'Data Master';
 
     public static function form(Form $form): Form
@@ -30,11 +28,19 @@ class ServiceResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
+                    ->label('Nama Layanan (ID)')
                     ->required(),
+                Forms\Components\TextInput::make('name_en')
+                    ->label('Nama Layanan (EN)')
+                    ->maxLength(255),
                 Forms\Components\TextInput::make('slug')
                     ->required(),
                 Forms\Components\RichEditor::make('description')
+                    ->label('Deskripsi (ID)')
                     ->required()
+                    ->columnSpanFull(),
+                Forms\Components\RichEditor::make('description_en')
+                    ->label('Deskripsi (EN)')
                     ->columnSpanFull(),
                 Forms\Components\TextInput::make('price')
                     ->numeric()

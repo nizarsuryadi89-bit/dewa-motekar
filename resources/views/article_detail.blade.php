@@ -1,6 +1,6 @@
 @extends("layouts.frontend")
 
-@section("title", $article->title)
+@section('title', $article->getTranslation('title'))
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -34,7 +34,7 @@
         
         <div class="p-8 md:p-12">
             <div class="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400 mb-6">
-                <span class="font-semibold text-blue-600 dark:text-blue-400">{{ \Carbon\Carbon::parse($article->published_at)->translatedFormat('d F Y') }}</span>
+                <span class="font-semibold text-blue-600 dark:text-blue-400">{{ \Carbon\Carbon::parse($article->published_at)->locale(app()->getLocale())->translatedFormat('d F Y') }}</span>
                 <span>&bull;</span>
                 <span>Dewa Motekar</span>
             </div>

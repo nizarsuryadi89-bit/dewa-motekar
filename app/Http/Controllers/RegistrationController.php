@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
 use App\Models\Division;
 use App\Models\MemberRegistration;
+use Illuminate\Http\Request;
 
 class RegistrationController extends Controller
 {
     public function create()
     {
         $divisions = Division::all();
+
         return view('registration', compact('divisions'));
     }
 
@@ -28,6 +28,17 @@ class RegistrationController extends Controller
             'birth_place' => 'required|string|max:255',
             'birth_date' => 'required|date',
             'payment_proof' => 'required|file|image|max:5120', // Maksimal 5MB, format gambar
+        ], [], [
+            'name' => __('messages.full_name'),
+            'email' => __('messages.email'),
+            'phone' => __('messages.whatsapp_number'),
+            'address' => __('messages.full_address'),
+            'division_id' => __('messages.division_interest'),
+            'reason' => __('messages.reason'),
+            'class_name' => __('Kelas'),
+            'birth_place' => __('Tempat Lahir'),
+            'birth_date' => __('Tanggal Lahir'),
+            'payment_proof' => __('Bukti Transfer / Bayar'),
         ]);
 
         if ($request->hasFile('payment_proof')) {
@@ -36,6 +47,6 @@ class RegistrationController extends Controller
 
         MemberRegistration::create($validated);
 
-        return redirect()->route('registration.create')->with('success', 'Pendaftaran Anda berhasil dikirim dan sedang dalam proses peninjauan.');
+        return redirect()->route('registration.create')->with('success', __('messages.registration_success'));
     }
 }

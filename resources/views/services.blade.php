@@ -1,13 +1,13 @@
 @extends("layouts.frontend")
 
-@section("title", "Pelayanan")
+@section('title', __('Pelayanan'))
 
 @section('content')
 <!-- Header Pelayanan -->
 <div class="bg-gray-900 dark:bg-black py-12 md:py-16 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight uppercase mb-3">Pelayanan</h1>
-        <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">Layanan profesional dari Dewa Motekar.</p>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight uppercase mb-3">{{ __('Pelayanan') }}</h1>
+        <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">{{ __('Layanan profesional dari Dewa Motekar.') }}</p>
     </div>
 </div>
 
@@ -45,8 +45,8 @@
         </div>
         @else
         <div class="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Belum ada pelayanan</h3>
-            <p class="text-gray-500 dark:text-gray-400">Data pelayanan belum ditambahkan.</p>
+            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ __('Belum ada pelayanan') }}</h3>
+            <p class="text-gray-500 dark:text-gray-400">{{ __('Data pelayanan belum ditambahkan.') }}</p>
         </div>
         @endif
         

@@ -15,9 +15,14 @@ class LocalizationMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (session()->has('locale')) {
-            app()->setLocale(session('locale'));
+        $locale = $request->session()->get('locale', config('app.locale'));
+
+        if (! in_array($locale, ['id', 'en'], true)) {
+            $locale = config('app.locale');
         }
+
+        app()->setLocale($locale);
+
         return $next($request);
     }
 }

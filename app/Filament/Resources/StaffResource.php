@@ -3,22 +3,21 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\StaffResource\Pages;
-use App\Filament\Resources\StaffResource\RelationManagers;
 use App\Models\Staff;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class StaffResource extends Resource
 {
     protected static ?string $model = Staff::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
+
     protected static ?string $navigationGroup = 'Data Nonoman';
+
     protected static ?string $modelLabel = 'Staff / Nonoman';
 
     public static function form(Form $form): Form
@@ -31,6 +30,9 @@ class StaffResource extends Resource
                     ->maxLength(255),
                 Forms\Components\TextInput::make('position')
                     ->label('Jabatan / Posisi')
+                    ->maxLength(255),
+                Forms\Components\TextInput::make('position_en')
+                    ->label('Jabatan / Posisi (EN)')
                     ->maxLength(255),
                 Forms\Components\Select::make('category')
                     ->label('Kategori')

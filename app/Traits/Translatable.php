@@ -4,25 +4,17 @@ namespace App\Traits;
 
 trait Translatable
 {
-    /**
-     * Get the translated value for a given attribute based on the active locale.
-     *
-     * @param string $attribute
-     * @return mixed
-     */
-    public function getTranslation($attribute)
+    public function getTranslation(string $attribute): ?string
     {
         $locale = app()->getLocale();
-        
+
         if ($locale === 'en') {
-            $englishAttribute = $attribute . '_en';
-            // Return english version if it exists and is not empty
-            if (!empty($this->{$englishAttribute})) {
+            $englishAttribute = $attribute.'_en';
+            if (is_string($this->{$englishAttribute}) && trim($this->{$englishAttribute}) !== '') {
                 return $this->{$englishAttribute};
             }
         }
-        
-        // Fallback to default (Indonesian)
+
         return $this->{$attribute};
     }
 }

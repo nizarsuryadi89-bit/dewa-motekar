@@ -10,9 +10,9 @@ return [
     'achievement' => 'Prestasi',
     'gallery' => 'Galeri',
     'register_member' => 'Daftar Anggota',
-    
+
     // Sub-title & Header
-    'cultural_arts_studio' => 'Sanggar Seni Budaya',
+    'cultural_arts_studio' => 'Seni & Budaya',
     'latest_news' => 'Berita Terbaru',
     'see_all_news' => 'Lihat Semua Berita &rarr;',
     'division_profile' => 'Profil Divisi',
@@ -28,7 +28,7 @@ return [
     'achievement_desc' => 'Dedikasi dan karya kami yang telah diakui di berbagai ajang.',
     'award' => 'Penghargaan',
     'activity_gallery' => 'Galeri Kegiatan',
-    
+
     // Footer
     'contact_center' => 'Pusat Bantuan',
     'menu' => 'Menu',
@@ -38,7 +38,7 @@ return [
     'copyright' => 'Hak Cipta Dilindungi.',
     'no_image' => 'Tidak Ada Gambar',
     'no_poster' => 'Tidak Ada Poster',
-    
+
     // Profil Page
     'company_profile' => 'Profil Perusahaan',
     'profile_desc' => 'Mengenal lebih dekat sejarah, visi, dan misi Sanggar Seni Budaya Dewa Motekar.',
@@ -88,10 +88,56 @@ return [
     'optional' => '(Opsional)',
     'registration_success' => 'Pendaftaran Anda berhasil dikirim dan sedang dalam proses peninjauan.',
     'division_interest' => 'Divisi yang diminati',
-    
+
     // Costume Rental
     'costume_rental' => 'Sewa Kostum',
     'costume_rental_desc' => 'Temukan berbagai koleksi kostum tradisional dan modern terbaik untuk keperluan acara Anda.',
     'available' => 'Tersedia',
     'out_of_stock' => 'Habis Dipinjam',
+
+    'agenda_content' => '
+            <h3>Agenda Tahunan</h3>
+            <p>Dewa Motekar secara rutin menyelenggarakan dan berpartisipasi dalam berbagai agenda kebudayaan, baik di tingkat lokal, nasional, maupun internasional.</p>
+            <br>
+            <h4>Agenda Terdekat:</h4>
+            <ul>
+                <li><strong>Festival Seni Bandung</strong> - 15 Oktober</li>
+                <li><strong>Pagelaran Budaya Nusantara</strong> - 2 November</li>
+                <li><strong>Evaluasi Sanggar Tahunan</strong> - 20 Desember</li>
+            </ul>
+            <p><br><em>Jadwal dapat berubah sewaktu-waktu. Silakan pantau terus media sosial kami untuk pembaruan.</em></p>
+        ',
+    'dance_service_content' => '
+            <h3>Kelas Sanggar Tari</h3>
+            <p>Mari bergabung bersama kami untuk melestarikan tarian tradisional. Kami membuka kelas untuk anak-anak, remaja, hingga dewasa.</p>
+            <br>
+            <h4>Jadwal Latihan:</h4>
+            <ul>
+                <li>Kelas Anak: Minggu, 09.00 - 11.00 WIB</li>
+                <li>Kelas Remaja: Sabtu, 15.00 - 17.00 WIB</li>
+            </ul>
+        ',
+    'ceremony_service_content' => '
+            <h3>Upacara Adat Sunda</h3>
+            <p>Kami menyelenggarakan dan mengiringi prosesi upacara adat khas Sunda untuk pernikahan, khitanan, dan penyambutan tamu kehormatan.</p>
+            <br>
+            <h4>Prosesi yang tersedia:</h4>
+            <ul>
+                <li>Mapag Panganten</li>
+                <li>Siraman & Ngeuyeuk Seureuh</li>
+                <li>Tari Merak & Lengser</li>
+            </ul>
+        ',
+    'guest_service_content' => '
+            <h3>Layanan Bintang Tamu</h3>
+            <p>Dewa Motekar menyediakan layanan bintang tamu untuk berbagai acara prestisius. Artis dan penari kami telah berpengalaman tampil di kancah nasional maupun internasional.</p>
+            <br>
+            <h4>Pilihan Penampilan:</h4>
+            <ul>
+                <li>Tari Kolosal</li>
+                <li>Tari Rampak Kendang</li>
+                <li>Kolaborasi Musik Etnik & Modern</li>
+            </ul>
+        ',
+    'costume_inquiry' => 'Halo Dewa Motekar, saya tertarik untuk menyewa kostum *:costume*. Apakah masih tersedia untuk tanggal ...?',
 ];

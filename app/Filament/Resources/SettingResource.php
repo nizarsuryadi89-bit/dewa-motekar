@@ -3,15 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SettingResource\Pages;
-use App\Filament\Resources\SettingResource\RelationManagers;
 use App\Models\Setting;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class SettingResource extends Resource
 {
@@ -23,7 +20,9 @@ class SettingResource extends Resource
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+
     protected static ?string $navigationGroup = 'Pengaturan';
+
     protected static ?string $modelLabel = 'Pengaturan Web';
 
     public static function form(Form $form): Form
@@ -48,8 +47,15 @@ class SettingResource extends Resource
                                 Forms\Components\TextInput::make('motto')
                                     ->label('Moto Yayasan')
                                     ->columnSpanFull(),
+                                Forms\Components\TextInput::make('motto_en')
+                                    ->label('Moto Yayasan (EN)')
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
                                 Forms\Components\Textarea::make('announcement')
                                     ->label('Teks Pengumuman (Marquee)')
+                                    ->columnSpanFull(),
+                                Forms\Components\Textarea::make('announcement_en')
+                                    ->label('Teks Pengumuman (EN)')
                                     ->columnSpanFull(),
                             ]),
                         Forms\Components\Tabs\Tab::make('Profil Perusahaan')
@@ -57,16 +63,30 @@ class SettingResource extends Resource
                                 Forms\Components\RichEditor::make('about_us')
                                     ->label('Sejarah / Tentang Kami')
                                     ->columnSpanFull(),
+                                Forms\Components\RichEditor::make('about_us_en')
+                                    ->label('Tentang Kami (EN)')
+                                    ->columnSpanFull(),
                                 Forms\Components\Textarea::make('vision')
                                     ->label('Visi')
+                                    ->rows(4)
+                                    ->columnSpanFull(),
+                                Forms\Components\Textarea::make('vision_en')
+                                    ->label('Visi (EN)')
                                     ->rows(4)
                                     ->columnSpanFull(),
                                 Forms\Components\Textarea::make('mission')
                                     ->label('Misi')
                                     ->rows(4)
                                     ->columnSpanFull(),
+                                Forms\Components\Textarea::make('mission_en')
+                                    ->label('Misi (EN)')
+                                    ->rows(4)
+                                    ->columnSpanFull(),
                                 Forms\Components\RichEditor::make('history')
                                     ->label('Sejarah')
+                                    ->columnSpanFull(),
+                                Forms\Components\RichEditor::make('history_en')
+                                    ->label('Sejarah (EN)')
                                     ->columnSpanFull(),
                                 Forms\Components\FileUpload::make('organizational_structure')
                                     ->label('Bagan Struktur Organisasi')
@@ -94,7 +114,7 @@ class SettingResource extends Resource
                                 Forms\Components\TextInput::make('youtube_url')
                                     ->label('URL YouTube'),
                             ])->columns(2),
-                    ])->columnSpanFull()
+                    ])->columnSpanFull(),
             ]);
     }
 

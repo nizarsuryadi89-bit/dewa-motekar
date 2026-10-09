@@ -1,6 +1,6 @@
 @extends("layouts.frontend")
 
-@section("title", "Profil Dewa Motekar")
+@section('title', __('Profil Dewa Motekar'))
 
 @section('content')
 <!-- Header Profil -->
@@ -27,8 +27,8 @@
                         <h2 class="text-2xl font-bold text-gray-900 dark:text-white uppercase">{{ __('messages.our_history') }}</h2>
                     </div>
                     <div class="prose prose-blue dark:prose-invert max-w-none text-gray-600 dark:text-gray-300">
-                        @if($setting?->about_us)
-                            {!! $setting->about_us !!}
+                        @if($setting?->getTranslation('about_us'))
+                            {!! $setting->getTranslation('about_us') !!}
                         @else
                             <p class="italic text-gray-500">{{ __('messages.profile_not_added') }}</p>
                         @endif
@@ -43,11 +43,11 @@
                             <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/><path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/></svg>
                         </div>
                         <h3 class="text-xl font-bold text-blue-900 dark:text-blue-300 mb-4 uppercase flex items-center relative z-10">
-                            {{ __('messages.vision_mission') }}
+                            {{ __('Visi') }}
                         </h3>
                         <div class="text-blue-800 dark:text-blue-200 leading-relaxed relative z-10">
-                            @if($setting?->vision)
-                                {!! nl2br(e($setting->vision)) !!}
+                            @if($setting?->getTranslation('vision'))
+                                {!! nl2br(e($setting->getTranslation('vision'))) !!}
                             @else
                                 <p class="italic text-blue-400">{{ __('messages.vision_not_set') }}</p>
                             @endif
@@ -60,11 +60,11 @@
                             <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A120.1 120.1 0 004.399 0 2.99 2.99 0 001.4 3c0 2.219.4 4.393 1.157 6.452.733 1.996 1.772 3.868 3.076 5.549 1.156 1.493 2.502 2.85 4.015 4.041a1.5 1.5 0 001.815 0c1.513-1.19 2.859-2.548 4.015-4.041 1.304-1.681 2.343-3.553 3.076-5.549.758-2.059 1.157-4.233 1.157-6.452a2.99 2.99 0 00-2.999-3A120.1 120.1 0 0011.3 1.046z" clip-rule="evenodd"/></svg>
                         </div>
                         <h3 class="text-xl font-bold text-indigo-900 dark:text-indigo-300 mb-4 uppercase flex items-center relative z-10">
-                            {{ __('messages.vision_mission') }}
+                            {{ __('Misi') }}
                         </h3>
                         <div class="text-indigo-800 dark:text-indigo-200 leading-relaxed relative z-10">
-                            @if($setting?->mission)
-                                {!! nl2br(e($setting->mission)) !!}
+                            @if($setting?->getTranslation('mission'))
+                                {!! nl2br(e($setting->getTranslation('mission'))) !!}
                             @else
                                 <p class="italic text-indigo-400">{{ __('messages.mission_not_set') }}</p>
                             @endif

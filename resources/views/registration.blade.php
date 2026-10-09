@@ -1,6 +1,6 @@
 @extends("layouts.frontend")
 
-@section("title", "Pendaftaran Anggota")
+@section('title', __('Pendaftaran Anggota'))
 
 @section('content')
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -35,20 +35,20 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label for="birth_place" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
+                        <label for="birth_place" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{{ __('Tempat Lahir') }} <span class="text-red-500">*</span></label>
                         <input type="text" name="birth_place" id="birth_place" required class="w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" value="{{ old('birth_place') }}">
                         @error('birth_place') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="birth_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
+                        <label for="birth_date" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{{ __('Tanggal Lahir') }} <span class="text-red-500">*</span></label>
                         <input type="date" name="birth_date" id="birth_date" required class="w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" value="{{ old('birth_date') }}">
                         @error('birth_date') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div>
-                    <label for="class_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Kelas <span class="text-red-500">*</span></label>
-                    <input type="text" name="class_name" id="class_name" required class="w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" value="{{ old('class_name') }}" placeholder="Contoh: Kelas Tari Tradisional, dsb.">
+                    <label for="class_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{{ __('Kelas') }} <span class="text-red-500">*</span></label>
+                    <input type="text" name="class_name" id="class_name" required class="w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white" value="{{ old('class_name') }}" placeholder="{{ __('Contoh: Kelas Tari Tradisional, dsb.') }}">
                     @error('class_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
@@ -76,7 +76,7 @@
                     <select name="division_id" id="division_id" required class="w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
                         <option value="">{{ __('messages.select_division') }}</option>
                         @foreach($divisions as $division)
-                            <option value="{{ $division->id }}" {{ old('division_id') == $division->id ? 'selected' : '' }}>{{ $division->name }}</option>
+                            <option value="{{ $division->id }}" {{ old('division_id') == $division->id ? 'selected' : '' }}>{{ $division->getTranslation('name') }}</option>
                         @endforeach
                     </select>
                     @error('division_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
@@ -89,9 +89,9 @@
                 </div>
 
                 <div>
-                    <label for="payment_proof" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Bukti Transfer / Bayar <span class="text-red-500">*</span></label>
+                    <label for="payment_proof" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{{ __('Bukti Transfer / Bayar') }} <span class="text-red-500">*</span></label>
                     <input type="file" name="payment_proof" id="payment_proof" accept="image/*" required class="w-full rounded-md border-gray-300 dark:border-gray-600 shadow-sm focus:border-blue-500 focus:ring-blue-500 border p-2.5 bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
-                    <p class="text-xs text-gray-500 mt-1">Maksimal 5MB, format gambar (JPG/PNG).</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ __('Maksimal 5MB, format gambar (JPG/PNG).') }}</p>
                     @error('payment_proof') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 

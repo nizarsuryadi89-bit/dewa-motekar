@@ -29,7 +29,7 @@
                                         
                                         <div class="flex space-x-4">
                                             <a href="#" class="inline-flex items-center justify-center px-6 py-3 bg-white text-upi-red font-bold rounded shadow-md hover:bg-gray-100 transition duration-300">
-                                                Lihat Selengkapnya
+                                                {{ __('Lihat Selengkapnya') }}
                                             </a>
                                         </div>
                                     </div>
@@ -69,7 +69,7 @@
                 <!-- Middle Box (Motto) -->
                 <div class="bg-[#990000] rounded-2xl flex items-center justify-center p-6 sm:p-10 shadow-xl text-center hover:bg-red-900 transition duration-300 transform hover:-translate-y-1 min-h-[160px] md:min-h-[220px]">
                     <p class="text-white text-sm md:text-lg leading-relaxed font-medium">
-                        {{ $setting?->motto ?? 'Melestarikan kearifan lokal melalui seni dan budaya, serta membangun generasi yang kreatif dan inovatif dalam menjawab tantangan global.' }}
+                        {{ $setting?->getTranslation('motto') ?: __('Melestarikan kearifan lokal melalui seni dan budaya, serta membangun generasi yang kreatif dan inovatif dalam menjawab tantangan global.') }}
                     </p>
                 </div>
                 
@@ -102,7 +102,7 @@
                                 
                                 <div>
                                     <a href="{{ route('article.show', $article->slug) }}" class="inline-block bg-[#aa0000] hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300">
-                                        Selengkapnya
+                                        {{ __('Selengkapnya') }}
                                     </a>
                                 </div>
                             </div>
@@ -150,29 +150,29 @@
                         @if(isset($events) && $events->count() > 0)
                             @foreach($events->take(3) as $event)
                             <div class="border-b border-gray-100 pb-3">
-                                <p class="text-sm text-upi-red font-semibold">{{ \Carbon\Carbon::parse($event->event_date)->translatedFormat('d F Y') }}</p>
+                                <p class="text-sm text-upi-red font-semibold">{{ \Carbon\Carbon::parse($event->event_date)->locale(app()->getLocale())->translatedFormat('d F Y') }}</p>
                                 <a href="#" class="text-gray-800 font-medium hover:text-upi-red transition">{{ $event->getTranslation('name') }}</a>
                             </div>
                             @endforeach
                         @endif
                     </div>
                     
-                    <a href="#" class="inline-block bg-[#990000] hover:bg-red-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition duration-300 shadow-md">Lihat Semua Agenda</a>
+                    <a href="#" class="inline-block bg-[#990000] hover:bg-red-800 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition duration-300 shadow-md">{{ __('Lihat Semua Agenda') }}</a>
                 </div>
 
                 <!-- Pengumuman & Jadwal Latihan -->
                 <div>
                     <div class="flex items-center space-x-3 mb-4">
                         <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
-                        <h2 class="text-2xl font-bold text-gray-900">Pengumuman & Jadwal Latihan</h2>
+                        <h2 class="text-2xl font-bold text-gray-900">{{ __('Pengumuman & Jadwal Latihan') }}</h2>
                     </div>
                     
                     <div class="w-full h-[2px] bg-[#990000] mb-8"></div>
                     
                     <div class="space-y-6 mb-8 min-h-[60px]">
-                        @if(isset($setting) && $setting->announcement)
+                        @if($setting?->getTranslation('announcement'))
                             <div class="p-4 bg-red-50 border-l-4 border-upi-red rounded-r-lg">
-                                <p class="text-gray-700 text-sm font-medium">{{ $setting->announcement }}</p>
+                                <p class="text-gray-700 text-sm font-medium">{{ $setting->getTranslation('announcement') }}</p>
                             </div>
                         @endif
 
@@ -190,10 +190,10 @@
                                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700 text-gray-700 dark:text-gray-300">
                                         @foreach($schedules as $schedule)
                                         <tr class="hover:bg-red-50 dark:hover:bg-gray-700 transition">
-                                            <td class="py-3 px-4 font-bold text-gray-900 dark:text-white whitespace-nowrap">{{ $schedule->day }}</td>
+                                            <td class="py-3 px-4 font-bold text-gray-900 dark:text-white whitespace-nowrap">{{ __($schedule->day) }}</td>
                                             <td class="py-3 px-4 whitespace-nowrap">{{ \Carbon\Carbon::parse($schedule->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($schedule->end_time)->format('H:i') }}</td>
-                                            <td class="py-3 px-4 font-medium">{{ $schedule->activity }}</td>
-                                            <td class="py-3 px-4 text-gray-500 dark:text-gray-400">{{ $schedule->location ?? '-' }}</td>
+                                            <td class="py-3 px-4 font-medium">{{ $schedule->getTranslation('activity') }}</td>
+                                            <td class="py-3 px-4 text-gray-500 dark:text-gray-400">{{ $schedule->getTranslation('location') ?: '-' }}</td>
                                         </tr>
                                         @endforeach
                                     </tbody>

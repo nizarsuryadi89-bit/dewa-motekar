@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $setting?->site_name ?? 'Dewa Motekar' }}</title>
+    <title>@hasSection('title')@yield('title') | @endif{{ $setting?->site_name ?? 'Dewa Motekar' }}</title>
     @if(isset($setting) && $setting->logo)
         <link rel="icon" type="image/png" href="{{ Storage::url($setting->logo) }}">
     @else
@@ -38,11 +38,13 @@
             <!-- Language Flags -->
             <div class="flex items-center space-x-3">
                 <a href="{{ route('lang.switch', 'en') }}"
+                    aria-label="Switch to English" lang="en" hreflang="en"
                     class="{{ app()->getLocale() == 'en' ? 'opacity-100' : 'opacity-60 hover:opacity-100' }} transition">
                     <img src="https://flagcdn.com/w20/gb.png" srcset="https://flagcdn.com/w40/gb.png 2x" alt="English"
                         class="h-3.5 shadow-sm">
                 </a>
                 <a href="{{ route('lang.switch', 'id') }}"
+                    aria-label="Beralih ke Bahasa Indonesia" lang="id" hreflang="id"
                     class="{{ app()->getLocale() == 'id' ? 'opacity-100' : 'opacity-60 hover:opacity-100' }} transition">
                     <img src="https://flagcdn.com/w20/id.png" srcset="https://flagcdn.com/w40/id.png 2x" alt="Indonesia"
                         class="h-3.5 shadow-sm">
@@ -82,11 +84,11 @@
     </div>
 
     <!-- Announcement Marquee -->
-    @if($setting && $setting->announcement)
+    @if($setting?->getTranslation('announcement'))
         <div class="bg-yellow-500 text-yellow-900 text-sm py-1.5 overflow-hidden relative z-40" style="z-index: 55;">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <marquee behavior="scroll" direction="left" class="font-semibold">
-                    {{ $setting->announcement }}
+                    {{ $setting->getTranslation('announcement') }}
                 </marquee>
             </div>
         </div>
@@ -116,7 +118,7 @@
                             <span
                                 class="text-xl font-bold tracking-tight leading-none uppercase">{{ $setting?->site_name ?? 'Dewa Motekar' }}</span>
                             <span
-                                class="text-[10px] font-bold tracking-widest text-red-200 mt-1 uppercase">{{ __('messages.cultural_arts_studio') ?? 'Seni & Budaya' }}</span>
+                                class="text-[10px] font-bold tracking-widest text-red-200 mt-1 uppercase">{{ __('messages.cultural_arts_studio') }}</span>
                         </div>
                     </a>
 
@@ -129,7 +131,7 @@
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
                                 class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4">
-                                Profil
+                                {{ __('Profil') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7"></path>
@@ -138,14 +140,11 @@
                             <div x-show="dropdownOpen" x-transition.opacity
                                 class="absolute left-0 mt-0 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
                                 <a href="/profil/selayang-pandang"
-                                    class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">Selayang
-                                    Pandang</a>
+                                    class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">{{ __('Selayang Pandang') }}</a>
                                 <a href="/profil/struktur-organisasi"
-                                    class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">Struktur
-                                    Organisasi</a>
+                                    class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">{{ __('Struktur Organisasi') }}</a>
                                 <a href="/profil/visi-misi"
-                                    class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">Visi
-                                    Misi</a>
+                                    class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">{{ __('Visi Misi') }}</a>
                                 <a href="/profil/sejarah"
                                     class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-upi-red transition">{{ __('Sejarah') }}</a>
                             </div>
@@ -156,7 +155,7 @@
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
                                 class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4 whitespace-nowrap">
-                                Program dan Agenda
+                                {{ __('Program dan Agenda') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7"></path>
@@ -165,9 +164,9 @@
                             <div x-show="dropdownOpen" x-transition.opacity
                                 class="absolute left-0 mt-0 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
                                 <a href="{{ route('programs.index') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Program</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Program') }}</a>
                                 <a href="{{ route('programs.agenda') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Agenda</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Agenda') }}</a>
                             </div>
                         </div>
 
@@ -176,7 +175,7 @@
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
                                 class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4">
-                                Pelayanan
+                                {{ __('Pelayanan') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7"></path>
@@ -185,17 +184,13 @@
                             <div x-show="dropdownOpen" x-transition.opacity
                                 class="absolute left-0 mt-0 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
                                 <a href="{{ route('services.bintang-tamu') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Bintang
-                                    Tamu</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Bintang Tamu') }}</a>
                                 <a href="{{ route('services.upacara-adat') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Upacara
-                                    Adat</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Upacara Adat') }}</a>
                                 <a href="{{ route('costumes.index') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Rental
-                                    Kostum</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Rental Kostum') }}</a>
                                 <a href="{{ route('services.sanggar-tari') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Sanggar
-                                    Tari</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Sanggar Tari') }}</a>
                             </div>
                         </div>
 
@@ -206,7 +201,7 @@
                             @mouseenter="dropdownOpen = true" @mouseleave="dropdownOpen = false">
                             <button
                                 class="text-white hover:text-yellow-300 transition flex items-center focus:outline-none py-4 whitespace-nowrap">
-                                Data Nonoman
+                                {{ __('Data Nonoman') }}
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
                                         d="M19 9l-7 7-7-7"></path>
@@ -215,11 +210,11 @@
                             <div x-show="dropdownOpen" x-transition.opacity
                                 class="absolute right-0 mt-0 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
                                 <a href="{{ route('staff.sanggar') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Sanggar</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Sanggar') }}</a>
                                 <a href="{{ route('staff.manajemen') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Manajemen</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Manajemen') }}</a>
                                 <a href="{{ route('staff.karyawan') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">Karyawan</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-upi-red">{{ __('Karyawan') }}</a>
                             </div>
                         </div>
 
@@ -268,7 +263,7 @@
                     <div x-data="{ submenuOpen: false }">
                         <button @click="submenuOpen = !submenuOpen"
                             class="w-full text-left flex justify-between items-center px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">
-                            Profil
+                            {{ __('Profil') }}
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7"></path>
@@ -276,14 +271,11 @@
                         </button>
                         <div x-show="submenuOpen" class="pl-4 pr-2 py-1 space-y-1 bg-upi-red-dark/50 rounded-md mt-1">
                             <a href="/profil/selayang-pandang"
-                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">Selayang
-                                Pandang</a>
+                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Selayang Pandang') }}</a>
                             <a href="/profil/struktur-organisasi"
-                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">Struktur
-                                Organisasi</a>
+                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Struktur Organisasi') }}</a>
                             <a href="/profil/visi-misi"
-                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">Visi
-                                Misi</a>
+                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Visi Misi') }}</a>
                             <a href="/profil/sejarah"
                                 class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Sejarah') }}</a>
                         </div>
@@ -292,7 +284,7 @@
                     <div x-data="{ submenuOpen: false }">
                         <button @click="submenuOpen = !submenuOpen"
                             class="w-full text-left flex justify-between items-center px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">
-                            Program dan Agenda
+                            {{ __('Program dan Agenda') }}
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7"></path>
@@ -300,16 +292,16 @@
                         </button>
                         <div x-show="submenuOpen" class="pl-4 pr-2 py-1 space-y-1 bg-upi-red-dark/50 rounded-md mt-1">
                             <a href="{{ route('programs.index') }}"
-                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">Program</a>
+                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">{{ __('Program') }}</a>
                             <a href="{{ route('programs.agenda') }}"
-                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">Agenda</a>
+                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">{{ __('Agenda') }}</a>
                         </div>
                     </div>
 
                     <div x-data="{ submenuOpen: false }">
                         <button @click="submenuOpen = !submenuOpen"
                             class="w-full text-left flex justify-between items-center px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">
-                            Pelayanan
+                            {{ __('Pelayanan') }}
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7"></path>
@@ -317,37 +309,29 @@
                         </button>
                         <div x-show="submenuOpen" class="pl-4 pr-2 py-1 space-y-1 bg-upi-red-dark/50 rounded-md mt-1">
                             <a href="{{ route('services.bintang-tamu') }}"
-                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">Bintang
-                                Tamu</a>
+                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">{{ __('Bintang Tamu') }}</a>
                             <a href="{{ route('services.upacara-adat') }}"
-                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">Upacara
-                                Adat</a>
+                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">{{ __('Upacara Adat') }}</a>
                             <a href="{{ route('costumes.index') }}"
-                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">Rental
-                                Kostum</a>
+                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">{{ __('Rental Kostum') }}</a>
                             <a href="{{ route('services.sanggar-tari') }}"
-                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">Sanggar
-                                Tari</a>
+                                class="block px-3 py-2 text-sm text-gray-100 hover:text-white hover:bg-upi-red rounded-md">{{ __('Sanggar Tari') }}</a>
                         </div>
                     </div>
 
                     <a href="/#berita"
-                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">Berita
-                        Terbaru</a>
+                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Berita Terbaru') }}</a>
                     <a href="/#galeri"
-                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">Galeri
-                        Karya</a>
+                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Galeri Karya') }}</a>
                     <a href="/#dokumentasi"
-                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">Dokumentasi
-                        Kegiatan</a>
+                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Dokumentasi Kegiatan') }}</a>
                     <a href="/#prestasi"
-                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">Data
-                        Prestasi</a>
+                        class="block px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Data Prestasi') }}</a>
 
                     <div x-data="{ submenuOpen: false }">
                         <button @click="submenuOpen = !submenuOpen"
                             class="w-full text-left flex justify-between items-center px-3 py-2 text-base font-medium text-white hover:bg-upi-red-dark rounded-md">
-                            Data Nonoman
+                            {{ __('Data Nonoman') }}
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 9l-7 7-7-7"></path>
@@ -355,11 +339,11 @@
                         </button>
                         <div x-show="submenuOpen" class="pl-4 pr-2 py-1 space-y-1 bg-upi-red-dark/50 rounded-md mt-1">
                             <a href="{{ route('staff.sanggar') }}"
-                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">Sanggar</a>
+                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Sanggar') }}</a>
                             <a href="{{ route('staff.manajemen') }}"
-                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">Manajemen</a>
+                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Manajemen') }}</a>
                             <a href="{{ route('staff.karyawan') }}"
-                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">Karyawan</a>
+                                class="block px-3 py-2 text-sm font-medium text-white hover:bg-upi-red-dark rounded-md">{{ __('Karyawan') }}</a>
                         </div>
                     </div>
                     
@@ -381,7 +365,7 @@
                     <a href="{{ route('home') }}"
                         class="hover:text-yellow-300 transition opacity-90">{{ __('Beranda') }}</a>
                     <span class="opacity-60 text-xs mx-1">&#10095;</span>
-                    <span class="text-white font-semibold">@yield('title', 'Halaman')</span>
+                    <span class="text-white font-semibold">@yield('title', __('Halaman'))</span>
                 </div>
             </div>
         </div>
@@ -426,7 +410,7 @@
                             </div>
                             <button type="button" @click="searchOpen = false"
                                 class="rounded-md text-gray-400 hover:text-white transition focus:outline-none">
-                                <span class="sr-only">Close panel</span>
+                                <span class="sr-only">{{ __('Close panel') }}</span>
                                 <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="2"
                                     stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -438,7 +422,7 @@
                             <h2 class="text-xl font-bold text-white mb-6">{{ __('Pencarian Dewa Motekar') }}</h2>
                             <form action="#" method="GET" class="space-y-5">
                                 <div>
-                                    <label for="search" class="sr-only">Kata Kunci</label>
+                                    <label for="search" class="sr-only">{{ __('Kata Kunci') }}</label>
                                     <input type="text" name="q" id="search"
                                         placeholder="{{ __('Masukkan kata kunci...') }}"
                                         class="block w-full rounded-md border-0 bg-white py-3.5 px-4 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-500 focus:ring-2 focus:ring-inset focus:ring-upi-red sm:text-sm sm:leading-6">
@@ -536,10 +520,10 @@
                             <li class="leading-relaxed">{{ $setting->address }}</li>
                         @endif
                         @if($setting?->whatsapp_number)
-                            <li>Telepon/WA: {{ $setting->whatsapp_number }}</li>
+                            <li>{{ __('messages.phone_whatsapp') }}: {{ $setting->whatsapp_number }}</li>
                         @endif
                         @if($setting?->email)
-                            <li>E-mail: {{ $setting->email }}</li>
+                            <li>{{ __('messages.email') }}: {{ $setting->email }}</li>
                         @endif
                     </ul>
                 </div>
