@@ -8,6 +8,7 @@
 /env.txt
 *.zip
 *.sql
+!database/dewa_motekar.sql
 *.sqlite*
 /scratch/
 .phpactor.json
