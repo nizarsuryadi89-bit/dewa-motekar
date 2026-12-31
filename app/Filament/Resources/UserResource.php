@@ -114,6 +114,38 @@ class UserResource extends Resource
                                         ->inline()
                                         ->default('admin')
                                         ->required(),
+                                    Forms\Components\Select::make('employee_id')
+                                        ->label('Hubungkan ke Karyawan / Pelatih')
+                                        ->placeholder('Pilih data karyawan atau pelatih...')
+                                        ->options(fn (?User $record): array => \App\Models\Employee::query()
+                                            ->where(function ($query) use ($record): void {
+                                                $query->whereNull('user_id');
+                                                if ($record !== null) {
+                                                    $query->orWhere('user_id', $record->id);
+                                                }
+                                            })
+                                            ->orderBy('name')
+                                            ->pluck('name', 'id')
+                                            ->all())
+                                        ->searchable()
+                                        ->live()
+                                        ->afterStateHydrated(fn (Forms\Set $set, ?User $record) => $set('employee_id', $record?->employee?->id))
+                                        ->afterStateUpdated(function ($state, Forms\Set $set, Forms\Get $get): void {
+                                            if (! $state) {
+                                                return;
+                                            }
+                                            $employee = \App\Models\Employee::find($state);
+                                            if ($employee === null) {
+                                                return;
+                                            }
+                                            if (blank($get('name'))) {
+                                                $set('name', $employee->name);
+                                            }
+                                            if (blank($get('email')) && filled($employee->email)) {
+                                                $set('email', $employee->email);
+                                            }
+                                        })
+                                        ->dehydrated(false),
                                 ]),
                             Forms\Components\Section::make('Foto Profil')
                                 ->icon('heroicon-o-photo')
@@ -121,6 +153,7 @@ class UserResource extends Resource
                                     Forms\Components\FileUpload::make('photo')
                                         ->label('Foto Profil')
                                         ->image()
+                                        ->disk('public')
                                         ->directory('users/photos')
                                         ->imagePreviewHeight('200')
                                         ->openable()
@@ -138,12 +171,19 @@ class UserResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('photo')
                     ->label('Foto')
+                    ->disk('public')
                     ->circular(),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama Lengkap')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('employee.name')
+                    ->label('Karyawan / Pelatih')
+                    ->badge()
+                    ->color('info')
+                    ->placeholder('Belum terhubung')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('role')
                     ->label('Peran')
