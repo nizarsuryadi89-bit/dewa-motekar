@@ -15,6 +15,8 @@
     # Block direct access to dotfiles (except .well-known), sensitive files, and internal Laravel directories
     RewriteCond %{REQUEST_URI} !^/\.well-known(/|$)
     RewriteRule ^\. - [F,L]
+    # Block direct access to internal Laravel directories (except /lang/id and /lang/en switcher routes)
+    RewriteCond %{REQUEST_URI} !^/lang/(id|en)/?$
     RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|tests|vendor)(/|$) - [F,L]
     RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L]
     RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|boost\.json|AGENTS\.md|README\.md)$ - [F,L]
