@@ -24,17 +24,13 @@ class CreateAttendance extends CreateRecord
         $attendance = $this->record;
         $seenNames = [];
 
-        $nonomanQuery = Staff::query()
+        $nonoman = Staff::query()
             ->where('category', 'sanggar')
-            ->orderBy('name');
+            ->where('class_name', $attendance->class_name)
+            ->orderBy('name')
+            ->get();
 
-        if (filled($attendance->class_name)) {
-            $nonomanQuery->where('class_name', $attendance->class_name);
-        } else {
-            $nonomanQuery->where('division_id', $attendance->division_id);
-        }
-
-        foreach ($nonomanQuery->get() as $student) {
+        foreach ($nonoman as $student) {
             $seenNames[mb_strtolower(trim($student->name))] = true;
 
             AttendanceDetail::create([
@@ -45,9 +41,8 @@ class CreateAttendance extends CreateRecord
         }
 
         $members = MemberRegistration::query()
-            ->where('division_id', $attendance->division_id)
             ->where('status', 'Diterima')
-            ->when(filled($attendance->class_name), fn ($q) => $q->where('class_name', $attendance->class_name))
+            ->where('class_name', $attendance->class_name)
             ->get();
 
         foreach ($members as $member) {

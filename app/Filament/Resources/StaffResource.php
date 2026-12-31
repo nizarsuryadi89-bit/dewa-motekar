@@ -75,9 +75,10 @@ class StaffResource extends Resource
                                         ->relationship('division', 'name')
                                         ->searchable()
                                         ->preload(),
-                                    Forms\Components\TextInput::make('class_name')
-                                        ->label('Kelas')
-                                        ->maxLength(255),
+                                    Forms\Components\Select::make('class_name')
+                                        ->label('Kategori / Kelas')
+                                        ->options(AttendanceResource::NONOMAN_CATEGORIES)
+                                        ->searchable(),
                                     Forms\Components\TextInput::make('angkatan')
                                         ->label('Angkatan')
                                         ->placeholder('Contoh: 2026 / Angkatan V')

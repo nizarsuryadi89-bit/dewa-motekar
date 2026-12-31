@@ -68,14 +68,27 @@ class AttendanceResource extends Resource
         return parent::getEloquentQuery();
     }
 
+    public const NONOMAN_CATEGORIES = [
+        'TKBalita Kijang' => 'TKBalita Kijang',
+        'TKBalita Nyi Bentang' => 'TKBalita Nyi Bentang',
+        'SD Pemula' => 'SD Pemula',
+        'SD Madya A' => 'SD Madya A',
+        'SD Madya B' => 'SD Madya B',
+        'SD Madya C' => 'SD Madya C',
+        'SD Mahir' => 'SD Mahir',
+        'Dewasa Madya' => 'Dewasa Madya',
+        'Dewasa Mahir' => 'Dewasa Mahir',
+        'Putra' => 'Putra',
+    ];
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\Section::make('Detail Sesi Absensi')
-                    ->description('Pilih tanggal latihan, divisi, dan kategori kelas nonoman untuk mencatat kehadiran.')
+                    ->description('Pilih tanggal latihan dan kategori nonoman untuk mencatat kehadiran.')
                     ->icon('heroicon-o-clipboard-document-check')
-                    ->columns(3)
+                    ->columns(2)
                     ->schema([
                         Forms\Components\DatePicker::make('date')
                             ->label('Tanggal Latihan')
@@ -83,24 +96,11 @@ class AttendanceResource extends Resource
                             ->native(false)
                             ->default(now())
                             ->required(),
-                        Forms\Components\Select::make('division_id')
-                            ->label('Divisi')
-                            ->relationship('division', 'name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
                         Forms\Components\Select::make('class_name')
-                            ->label('Kategori / Kelas Nonoman')
-                            ->placeholder('Semua kelas di divisi ini')
-                            ->options(fn (): array => \App\Models\Staff::query()
-                                ->where('category', 'sanggar')
-                                ->whereNotNull('class_name')
-                                ->where('class_name', '!=', '')
-                                ->distinct()
-                                ->orderBy('class_name')
-                                ->pluck('class_name', 'class_name')
-                                ->all())
-                            ->searchable(),
+                            ->label('Kategori Nonoman')
+                            ->options(self::NONOMAN_CATEGORIES)
+                            ->searchable()
+                            ->required(),
                     ]),
             ]);
     }
@@ -113,12 +113,11 @@ class AttendanceResource extends Resource
                     ->label('Tanggal')
                     ->date('d M Y')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('division.name')
-                    ->label('Divisi')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('class_name')
-                    ->label('Kelas Nonoman')
-                    ->placeholder('Semua')
+                    ->label('Kategori Nonoman')
+                    ->badge()
+                    ->color('primary')
+                    ->placeholder('-')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Pelatih')
@@ -126,9 +125,9 @@ class AttendanceResource extends Resource
             ])
             ->defaultSort('date', 'desc')
             ->filters([
-                Tables\Filters\SelectFilter::make('division_id')
-                    ->label('Divisi')
-                    ->relationship('division', 'name'),
+                Tables\Filters\SelectFilter::make('class_name')
+                    ->label('Kategori Nonoman')
+                    ->options(self::NONOMAN_CATEGORIES),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
