@@ -205,6 +205,16 @@ class StaffResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('class_name')
+                    ->label('Kelas')
+                    ->options(fn (): array => Staff::query()
+                        ->where('category', 'sanggar')
+                        ->whereNotNull('class_name')
+                        ->where('class_name', '!=', '')
+                        ->distinct()
+                        ->orderBy('class_name')
+                        ->pluck('class_name', 'class_name')
+                        ->all()),
                 Tables\Filters\SelectFilter::make('division_id')
                     ->label('Divisi')
                     ->relationship('division', 'name'),

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\StaffResource\Pages;
 
 use App\Filament\Resources\StaffResource;
+use App\Filament\Resources\StaffResource\Widgets\NonomanSummaryWidget;
 use App\Models\Staff;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -11,6 +12,13 @@ use Filament\Resources\Pages\ListRecords;
 class ListStaff extends ListRecords
 {
     protected static string $resource = StaffResource::class;
+
+    protected function getHeaderWidgets(): array
+    {
+        return [
+            NonomanSummaryWidget::class,
+        ];
+    }
 
     protected function getHeaderActions(): array
     {
