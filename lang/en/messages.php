@@ -139,5 +139,38 @@ return [
                 <li>Traditional & Modern Music Collaborations</li>
             </ul>
         ',
+    'siraman_service_content' => '
+            <h3>Sundanese Siraman Ceremony</h3>
+            <p>We provide authentic Sundanese Siraman ceremonial services arranged according to cultural traditions and accompanied by live traditional music.</p>
+            <br>
+            <h4>Included Services:</h4>
+            <ul>
+                <li>Traditional Ceremony Host & Ritual Guidance</li>
+                <li>Live Kacapi Suling Accompaniment</li>
+                <li>Traditional Floral & Ceremonial Equipment</li>
+            </ul>
+        ',
+    'sisingaan_service_content' => '
+            <h3>Sisingaan Performance</h3>
+            <p>Vibrant West Javanese Sisingaan traditional performance for celebrations, VIP welcomes, and cultural festivals.</p>
+            <br>
+            <h4>Performance Package:</h4>
+            <ul>
+                <li>Sisingaan Bearers & Traditional Dancers</li>
+                <li>Rampak Kendang & Pencak Percussion</li>
+                <li>Traditional Martial Arts & Cultural Parade</li>
+            </ul>
+        ',
+    'makeup_service_content' => '
+            <h3>Dance Makeup Service</h3>
+            <p>Professional stage makeup and traditional hairstyling tailored for traditional dance, contemporary dance, and cultural ceremonies.</p>
+            <br>
+            <h4>Makeup Services:</h4>
+            <ul>
+                <li>Traditional & Contemporary Dance Makeup</li>
+                <li>Stage & Festival Performer Makeup</li>
+                <li>Traditional Bun & Headpiece Styling</li>
+            </ul>
+        ',
     'costume_inquiry' => 'Hello Dewa Motekar, I would like to rent the *:costume* costume. Is it available for ...?',
 ];

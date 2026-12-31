@@ -139,5 +139,38 @@ return [
                 <li>Kolaborasi Musik Etnik & Modern</li>
             </ul>
         ',
+    'siraman_service_content' => '
+            <h3>Layanan Siraman Adat Sunda</h3>
+            <p>Kami menghadirkan prosesi Siraman adat Sunda yang khidmat, tertata sesuai pakem budaya, dan diiringi alunan musik tradisional yang syahdu.</p>
+            <br>
+            <h4>Rangkaian Layanan:</h4>
+            <ul>
+                <li>Pemandu Acara & Tata Ritus Siraman</li>
+                <li>Iringan Kacapi Suling Live</li>
+                <li>Perlengkapan Bokor, Kembang Tujuh Rupa & Dekorasi Adat</li>
+            </ul>
+        ',
+    'sisingaan_service_content' => '
+            <h3>Layanan Sisingaan (Lingkung Seni)</h3>
+            <p>Pertunjukan seni tradisi Sisingaan khas Jawa Barat yang meriah dan penuh energi untuk acara khitanan, penyambutan tamu kehormatan, maupun festival budaya.</p>
+            <br>
+            <h4>Paket Penampilan:</h4>
+            <ul>
+                <li>Gotong Sisingaan & Penari Pendamping</li>
+                <li>Rampak Kendang & Terompet Pencak</li>
+                <li>Atraksi Silat & Kesenian Tradisional</li>
+            </ul>
+        ',
+    'makeup_service_content' => '
+            <h3>Jasa MakeUP Tari</h3>
+            <p>Layanan tata rias wajah dan sanggul khusus pertunjukan tari tradisional, kreasi baru, maupun upacara adat dengan hasil rapi, tahan lama, dan sesuai karakter tarian.</p>
+            <br>
+            <h4>Layanan Rias:</h4>
+            <ul>
+                <li>Rias Tari Tradisional & Kreasi</li>
+                <li>Rias Penari Panggung & Karnaval</li>
+                <li>Penataan Sanggul & Aksesoris Kepala</li>
+            </ul>
+        ',
     'costume_inquiry' => 'Halo Dewa Motekar, saya tertarik untuk menyewa kostum *:costume*. Apakah masih tersedia untuk tanggal ...?',
 ];

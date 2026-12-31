@@ -30,9 +30,12 @@ Route::get('/agenda', [ProgramController::class, 'agenda'])->name('programs.agen
 
 // Pelayanan
 Route::get('/pelayanan', [ServiceController::class, 'index'])->name('services.index');
-Route::get('/pelayanan/bintang-tamu', [ServiceController::class, 'bintangTamu'])->name('services.bintang-tamu');
-Route::get('/pelayanan/upacara-adat', [ServiceController::class, 'upacaraAdat'])->name('services.upacara-adat');
 Route::get('/pelayanan/sanggar-tari', [ServiceController::class, 'sanggarTari'])->name('services.sanggar-tari');
+Route::get('/pelayanan/upacara-adat', [ServiceController::class, 'upacaraAdat'])->name('services.upacara-adat');
+Route::get('/pelayanan/siraman', [ServiceController::class, 'siraman'])->name('services.siraman');
+Route::get('/pelayanan/sisingaan', [ServiceController::class, 'sisingaan'])->name('services.sisingaan');
+Route::get('/pelayanan/bintang-tamu', [ServiceController::class, 'bintangTamu'])->name('services.bintang-tamu');
+Route::get('/pelayanan/makeup-tari', [ServiceController::class, 'makeupTari'])->name('services.makeup-tari');
 Route::get('/sewa-kostum', [CostumeController::class, 'index'])->name('costumes.index');
 
 // Data Nonoman

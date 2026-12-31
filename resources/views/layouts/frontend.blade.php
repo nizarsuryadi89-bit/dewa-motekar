@@ -347,16 +347,29 @@
                                     x-transition:leave="transition ease-in duration-100"
                                     x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                                     x-transition:leave-end="opacity-0 translate-y-1 scale-95"
-                                    class="absolute left-0 pt-2 w-56 z-50">
+                                    class="absolute left-0 pt-2 w-72 z-50">
                                     <div class="bg-white dark:bg-[#1f151b] rounded-2xl shadow-2xl border border-gold/20 py-2 overflow-hidden">
-                                        <a href="{{ route('services.bintang-tamu') }}"
-                                            class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Bintang Tamu') }}</a>
-                                        <a href="{{ route('services.upacara-adat') }}"
-                                            class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Upacara Adat') }}</a>
-                                        <a href="{{ route('costumes.index') }}"
-                                            class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Rental Kostum') }}</a>
                                         <a href="{{ route('services.sanggar-tari') }}"
                                             class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Sanggar Tari') }}</a>
+
+                                        <div class="border-t border-b border-stone-100 dark:border-white/10 my-1 py-1.5">
+                                            <div class="px-4 py-1 text-[11px] font-bold uppercase tracking-wider text-upi-red dark:text-gold-light">
+                                                {{ __('Lingkung Seni') }}
+                                            </div>
+                                            <a href="{{ route('services.upacara-adat') }}"
+                                                class="block pl-7 pr-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Upacara Adat') }}</a>
+                                            <a href="{{ route('services.siraman') }}"
+                                                class="block pl-7 pr-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Siraman') }}</a>
+                                            <a href="{{ route('services.sisingaan') }}"
+                                                class="block pl-7 pr-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Sisingaan') }}</a>
+                                            <a href="{{ route('services.bintang-tamu') }}"
+                                                class="block pl-7 pr-4 py-2 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Bintang Tamu / Penyambutan Pejabat') }}</a>
+                                        </div>
+
+                                        <a href="{{ route('costumes.index') }}"
+                                            class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Rental Kostum') }}</a>
+                                        <a href="{{ route('services.makeup-tari') }}"
+                                            class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Jasa MakeUP Tari') }}</a>
                                     </div>
                                 </div>
                             </div>
@@ -478,10 +491,16 @@
                                 </svg>
                             </button>
                             <div x-show="submenuOpen" x-cloak class="pl-4 pr-2 py-1.5 space-y-1 bg-black/20 rounded-xl mt-1">
-                                <a href="{{ route('services.bintang-tamu') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Bintang Tamu') }}</a>
-                                <a href="{{ route('services.upacara-adat') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Upacara Adat') }}</a>
-                                <a href="{{ route('costumes.index') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Rental Kostum') }}</a>
                                 <a href="{{ route('services.sanggar-tari') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Sanggar Tari') }}</a>
+                                <div class="pt-1 pb-1 border-t border-b border-white/10 my-1">
+                                    <div class="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gold-light">{{ __('Lingkung Seni') }}</div>
+                                    <a href="{{ route('services.upacara-adat') }}" class="block pl-5 pr-3 py-1.5 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Upacara Adat') }}</a>
+                                    <a href="{{ route('services.siraman') }}" class="block pl-5 pr-3 py-1.5 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Siraman') }}</a>
+                                    <a href="{{ route('services.sisingaan') }}" class="block pl-5 pr-3 py-1.5 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Sisingaan') }}</a>
+                                    <a href="{{ route('services.bintang-tamu') }}" class="block pl-5 pr-3 py-1.5 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Bintang Tamu / Penyambutan Pejabat') }}</a>
+                                </div>
+                                <a href="{{ route('costumes.index') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Rental Kostum') }}</a>
+                                <a href="{{ route('services.makeup-tari') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Jasa MakeUP Tari') }}</a>
                             </div>
                         </div>
 
