@@ -73,9 +73,9 @@ class AttendanceResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make('Detail Sesi Absensi')
-                    ->description('Pilih tanggal latihan dan divisi untuk mencatat kehadiran anggota.')
+                    ->description('Pilih tanggal latihan, divisi, dan kategori kelas nonoman untuk mencatat kehadiran.')
                     ->icon('heroicon-o-clipboard-document-check')
-                    ->columns(2)
+                    ->columns(3)
                     ->schema([
                         Forms\Components\DatePicker::make('date')
                             ->label('Tanggal Latihan')
@@ -84,11 +84,23 @@ class AttendanceResource extends Resource
                             ->default(now())
                             ->required(),
                         Forms\Components\Select::make('division_id')
-                            ->label('Divisi / Kelas')
+                            ->label('Divisi')
                             ->relationship('division', 'name')
                             ->searchable()
                             ->preload()
                             ->required(),
+                        Forms\Components\Select::make('class_name')
+                            ->label('Kategori / Kelas Nonoman')
+                            ->placeholder('Semua kelas di divisi ini')
+                            ->options(fn (): array => \App\Models\Staff::query()
+                                ->where('category', 'sanggar')
+                                ->whereNotNull('class_name')
+                                ->where('class_name', '!=', '')
+                                ->distinct()
+                                ->orderBy('class_name')
+                                ->pluck('class_name', 'class_name')
+                                ->all())
+                            ->searchable(),
                     ]),
             ]);
     }
@@ -103,6 +115,10 @@ class AttendanceResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('division.name')
                     ->label('Divisi')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('class_name')
+                    ->label('Kelas Nonoman')
+                    ->placeholder('Semua')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('user.name')
                     ->label('Pelatih')
