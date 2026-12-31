@@ -2,41 +2,57 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Staff;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class StaffController extends Controller
 {
-    public function index(Request $request)
+    private const VALID_CATEGORIES = ['sanggar', 'manajemen', 'karyawan'];
+
+    public function index(Request $request): View
     {
-        $category = $request->query('category');
-        $query = \App\Models\Staff::query();
-        
-        if ($category && in_array($category, ['sanggar', 'manajemen', 'karyawan'])) {
-            $query->where('category', $category);
-        }
-        
-        $staffs = $query->latest()->get();
-        return view('staff', compact('staffs', 'category'));
+        $rawCategory = $request->query('category');
+        $category = in_array($rawCategory, self::VALID_CATEGORIES, true) ? $rawCategory : null;
+
+        return $this->renderStaffList($request, $category);
     }
 
-    public function sanggar()
+    public function sanggar(Request $request): View
     {
-        $category = 'sanggar';
-        $staffs = \App\Models\Staff::where('category', $category)->latest()->get();
-        return view('staff', compact('staffs', 'category'));
+        return $this->renderStaffList($request, 'sanggar');
     }
 
-    public function manajemen()
+    public function manajemen(Request $request): View
     {
-        $category = 'manajemen';
-        $staffs = \App\Models\Staff::where('category', $category)->latest()->get();
-        return view('staff', compact('staffs', 'category'));
+        return $this->renderStaffList($request, 'manajemen');
     }
 
-    public function karyawan()
+    public function karyawan(Request $request): View
     {
-        $category = 'karyawan';
-        $staffs = \App\Models\Staff::where('category', $category)->latest()->get();
-        return view('staff', compact('staffs', 'category'));
+        return $this->renderStaffList($request, 'karyawan');
+    }
+
+    private function renderStaffList(Request $request, ?string $category): View
+    {
+        $search = trim((string) $request->query('q', ''));
+
+        $staffs = Staff::query()
+            ->when($category !== null, fn ($query) => $query->where('category', $category))
+            ->when($search !== '', function ($query) use ($search): void {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+
+                $query->where(function ($nested) use ($like): void {
+                    $nested->where('name', 'like', $like)
+                        ->orWhere('position', 'like', $like)
+                        ->orWhere('position_en', 'like', $like);
+                });
+            })
+            ->latest()
+            ->orderBy('id')
+            ->paginate(24)
+            ->withQueryString();
+
+        return view('staff', compact('staffs', 'category', 'search'));
     }
 }

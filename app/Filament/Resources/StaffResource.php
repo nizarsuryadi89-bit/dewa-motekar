@@ -91,6 +91,7 @@ class StaffResource extends Resource
                             Forms\Components\FileUpload::make('photo')
                                 ->label('Foto')
                                 ->image()
+                                ->disk('public')
                                 ->directory('staff')
                                 ->imagePreviewHeight('220')
                                 ->openable()
@@ -104,9 +105,11 @@ class StaffResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('id', 'desc')
             ->columns([
                 Tables\Columns\ImageColumn::make('photo')
                     ->label('Foto')
+                    ->disk('public')
                     ->circular(),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
