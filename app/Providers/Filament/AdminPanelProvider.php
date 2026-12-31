@@ -23,32 +23,27 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        $brandName = 'Dewa Motekar';
-        $brandLogo = null;
-        $favicon = asset('favicon.ico');
-
-        try {
-            if (Schema::hasTable('settings')) {
-                $setting = Setting::first();
-
-                if ($setting) {
-                    $brandName = $setting->site_name ?: 'Dewa Motekar';
-
-                    if ($setting->logo) {
-                        $brandLogo = asset('storage/'.$setting->logo);
-                        $favicon = $brandLogo;
-                    }
+        $resolveSetting = static function (): ?Setting {
+            try {
+                if (Schema::hasTable('settings')) {
+                    return Setting::first();
                 }
+            } catch (\Throwable) {
+                return null;
             }
-        } catch (\Throwable) {
-            // Fall back to default branding when settings table is unavailable.
-        }
+
+            return null;
+        };
+
+        $initialSetting = $resolveSetting();
+        $initialLogo = $initialSetting?->logo ? Storage::disk('public')->url($initialSetting->logo) : null;
 
         return $panel
             ->default()
@@ -56,13 +51,17 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->profile(EditProfile::class)
-            ->brandName($brandName)
-            ->brandLogo(fn () => view('filament.components.brand', [
-                'brandName' => $brandName,
-                'brandLogo' => $brandLogo,
-            ]))
+            ->brandName(fn (): string => $resolveSetting()?->site_name ?: 'Dewa Motekar')
+            ->brandLogo(function () use ($resolveSetting) {
+                $setting = $resolveSetting();
+
+                return view('filament.components.brand', [
+                    'brandName' => $setting?->site_name ?: 'Dewa Motekar',
+                    'brandLogo' => $setting?->logo ? Storage::disk('public')->url($setting->logo) : null,
+                ]);
+            })
             ->brandLogoHeight('2.75rem')
-            ->favicon($favicon)
+            ->favicon($initialLogo ?: asset('favicon.ico'))
             ->font('Plus Jakarta Sans', provider: GoogleFontProvider::class)
             ->colors([
                 'primary' => Color::hex('#9e1b32'),

@@ -392,11 +392,28 @@ test('public storage fallback route serves valid files and blocks path traversal
     Storage::fake('public');
     Storage::disk('public')->put('banners/test.txt', 'hello-storage');
 
+    expect(Storage::url('banners/test.txt'))->toBe('/storage/banners/test.txt');
+
     $this->get('/storage/banners/test.txt')
         ->assertSuccessful();
 
     $this->get('/storage/../.env')->assertNotFound();
     $this->get('/storage/missing-file.jpg')->assertNotFound();
+});
+
+test('website and admin logos dynamically reflect website settings', function (): void {
+    Setting::create([
+        'site_name' => 'Dewa Motekar',
+        'logo' => 'settings/custom-logo.png',
+    ]);
+
+    $this->get('/')
+        ->assertSuccessful()
+        ->assertSee('/storage/settings/custom-logo.png', false);
+
+    $this->get('/admin/login')
+        ->assertSuccessful()
+        ->assertSee('/storage/settings/custom-logo.png', false);
 });
 
 test('demo seeder populates all modules idempotently for owner demo', function (): void {
