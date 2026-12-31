@@ -18,6 +18,19 @@ class DetailsRelationManager extends RelationManager
 
     protected static ?string $title = 'Daftar Hadir Siswa / Nonoman';
 
+    public function updateAttendanceStatus(int $detailId, string $status): void
+    {
+        if (! in_array($status, ['Hadir', 'Tidak Hadir'], true)) {
+            return;
+        }
+
+        $detail = $this->getOwnerRecord()->details()->whereKey($detailId)->first();
+
+        if ($detail !== null) {
+            $detail->update(['status' => $status]);
+        }
+    }
+
     public function form(Form $form): Form
     {
         return $form
@@ -41,15 +54,9 @@ class DetailsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('student_class')
                     ->label('Kelas')
                     ->state(fn (AttendanceDetail $record): string => $record->nonoman?->class_name ?: ($record->nonoman?->position ?: ($record->memberRegistration?->class_name ?? '-'))),
-                Tables\Columns\SelectColumn::make('status')
+                Tables\Columns\ViewColumn::make('status')
                     ->label('Status Kehadiran')
-                    ->options([
-                        'Hadir' => 'Hadir',
-                        'Sakit' => 'Sakit',
-                        'Izin' => 'Izin',
-                        'Alpa' => 'Alpa',
-                    ])
-                    ->selectablePlaceholder(false),
+                    ->view('filament.tables.columns.attendance-status-radio'),
             ])
             ->filters([
                 //
