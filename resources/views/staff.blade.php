@@ -62,12 +62,15 @@
                 @if($staff->getTranslation('position'))
                     <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $staff->getTranslation('position') }}</p>
                 @endif
+                @php
+                    $badgeCategory = $staff->category ?? $staff->role_type ?? 'sanggar';
+                @endphp
                 <span class="mt-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-                    {{ $staff->category == 'sanggar' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
-                    {{ $staff->category == 'manajemen' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : '' }}
-                    {{ $staff->category == 'karyawan' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : '' }}
+                    {{ $badgeCategory == 'sanggar' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
+                    {{ $badgeCategory == 'manajemen' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : '' }}
+                    {{ $badgeCategory == 'karyawan' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : '' }}
                 ">
-                    {{ __(ucfirst($staff->category)) }}
+                    {{ __(ucfirst($badgeCategory)) }}
                 </span>
             </div>
             @endforeach

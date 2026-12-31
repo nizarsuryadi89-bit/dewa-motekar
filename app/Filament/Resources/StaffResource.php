@@ -10,12 +10,18 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class StaffResource extends Resource
 {
     use AdminOnlyResource;
 
     protected static ?string $model = Staff::class;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('category', 'sanggar');
+    }
 
     protected static ?string $navigationIcon = 'heroicon-o-identification';
 
@@ -99,38 +105,19 @@ class StaffResource extends Resource
                                         ->columnSpanFull(),
                                 ]),
 
-                            Forms\Components\Section::make('Peran & Publikasi')
-                                ->description('Jabatan yang ditampilkan di halaman publik dan kategori tim.')
-                                ->icon('heroicon-o-briefcase')
+                            Forms\Components\Section::make('Label Publik')
+                                ->description('Label yang ditampilkan pada kartu nonoman di halaman publik.')
+                                ->icon('heroicon-o-tag')
                                 ->columns(2)
                                 ->schema([
                                     Forms\Components\TextInput::make('position')
-                                        ->label('Jabatan / Posisi (ID)')
+                                        ->label('Keterangan / Kelas (ID)')
                                         ->maxLength(255),
                                     Forms\Components\TextInput::make('position_en')
-                                        ->label('Jabatan / Posisi (EN)')
+                                        ->label('Keterangan / Kelas (EN)')
                                         ->maxLength(255),
-                                    Forms\Components\ToggleButtons::make('category')
-                                        ->label('Kategori Tim')
-                                        ->options([
-                                            'sanggar' => 'Sanggar',
-                                            'manajemen' => 'Manajemen',
-                                            'karyawan' => 'Karyawan',
-                                        ])
-                                        ->icons([
-                                            'sanggar' => 'heroicon-m-sparkles',
-                                            'manajemen' => 'heroicon-m-briefcase',
-                                            'karyawan' => 'heroicon-m-user-group',
-                                        ])
-                                        ->colors([
-                                            'sanggar' => 'primary',
-                                            'manajemen' => 'success',
-                                            'karyawan' => 'warning',
-                                        ])
-                                        ->inline()
-                                        ->required()
-                                        ->default('sanggar')
-                                        ->columnSpanFull(),
+                                    Forms\Components\Hidden::make('category')
+                                        ->default('sanggar'),
                                 ]),
                         ]),
 
@@ -199,19 +186,10 @@ class StaffResource extends Resource
                     ->placeholder('-')
                     ->searchable()
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('position')
-                    ->label('Jabatan')
-                    ->searchable()
+                Tables\Columns\TextColumn::make('division.name')
+                    ->label('Divisi')
+                    ->placeholder('-')
                     ->toggleable(),
-                Tables\Columns\TextColumn::make('category')
-                    ->label('Kategori')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'sanggar' => 'primary',
-                        'manajemen' => 'success',
-                        'karyawan' => 'warning',
-                        default => 'gray',
-                    }),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -222,13 +200,6 @@ class StaffResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('category')
-                    ->label('Kategori')
-                    ->options([
-                        'sanggar' => 'Sanggar',
-                        'manajemen' => 'Manajemen',
-                        'karyawan' => 'Karyawan',
-                    ]),
                 Tables\Filters\SelectFilter::make('division_id')
                     ->label('Divisi')
                     ->relationship('division', 'name'),

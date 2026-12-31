@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
 use App\Models\Staff;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -36,9 +37,12 @@ class StaffController extends Controller
     private function renderStaffList(Request $request, ?string $category): View
     {
         $search = trim((string) $request->query('q', ''));
+        $isEmployeeCategory = in_array($category, ['manajemen', 'karyawan'], true);
 
-        $staffs = Staff::query()
-            ->when($category !== null, fn ($query) => $query->where('category', $category))
+        $staffs = ($isEmployeeCategory
+            ? Employee::query()->where('is_active', true)->where('role_type', $category)
+            : Staff::query()->where('category', 'sanggar')
+        )
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
 

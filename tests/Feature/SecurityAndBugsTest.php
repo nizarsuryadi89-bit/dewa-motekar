@@ -5,6 +5,7 @@ use App\Filament\Resources\ArticleResource;
 use App\Filament\Resources\AttendanceResource;
 use App\Filament\Resources\CostumeResource;
 use App\Filament\Resources\DivisionResource;
+use App\Filament\Resources\EmployeeResource;
 use App\Filament\Resources\EventResource;
 use App\Filament\Resources\GalleryResource;
 use App\Filament\Resources\HeroSliderResource;
@@ -74,6 +75,7 @@ test('pelatih cannot access create or edit pages of admin-only filament resource
         CostumeResource::class,
         ProgramResource::class,
         StaffResource::class,
+        EmployeeResource::class,
     ];
 
     foreach ($adminOnlyResources as $resource) {
@@ -94,6 +96,7 @@ test('pelatih cannot access create or edit pages of admin-only filament resource
     $this->get('/admin/programs')->assertForbidden();
     $this->get('/admin/costumes')->assertForbidden();
     $this->get('/admin/staff')->assertForbidden();
+    $this->get('/admin/employees')->assertForbidden();
 });
 
 test('admin has full access to admin-only resources but cannot delete themselves', function (): void {
