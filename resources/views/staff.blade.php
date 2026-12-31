@@ -51,7 +51,15 @@
         @if($staffs->count() > 0)
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             @foreach($staffs as $staff)
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 flex flex-col items-center p-6 text-center group">
+            @php
+                $badgeCategory = $staff->category ?? $staff->role_type ?? 'sanggar';
+                $isNonoman = $badgeCategory === 'sanggar';
+            @endphp
+            @if($isNonoman)
+                <a href="{{ route('staff.show', $staff) }}" class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 flex flex-col items-center p-6 text-center group">
+            @else
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 dark:border-gray-700 flex flex-col items-center p-6 text-center group">
+            @endif
                 <div class="w-32 h-32 rounded-full overflow-hidden mb-4 border-4 border-gray-100 dark:border-gray-700 group-hover:border-upi-red transition duration-300">
                     @if($staff->photo)
                         <img src="{{ Storage::url($staff->photo) }}" alt="{{ $staff->name }}" loading="lazy" class="w-full h-full object-cover">
@@ -62,13 +70,10 @@
                     @endif
                 </div>
 
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ $staff->name }}</h3>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-upi-red transition-colors">{{ $staff->name }}</h3>
                 @if($staff->getTranslation('position'))
                     <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ $staff->getTranslation('position') }}</p>
                 @endif
-                @php
-                    $badgeCategory = $staff->category ?? $staff->role_type ?? 'sanggar';
-                @endphp
                 <span class="mt-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                     {{ $badgeCategory == 'sanggar' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
                     {{ $badgeCategory == 'pelatih' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' : '' }}
@@ -77,7 +82,14 @@
                 ">
                     {{ __(ucfirst($badgeCategory)) }}
                 </span>
-            </div>
+                @if($isNonoman)
+                    <span class="mt-2 text-xs font-semibold text-upi-red dark:text-gold-light opacity-0 group-hover:opacity-100 transition-opacity">{{ __('Lihat Detail') }} &rarr;</span>
+                @endif
+            @if($isNonoman)
+                </a>
+            @else
+                </div>
+            @endif
             @endforeach
         </div>
 

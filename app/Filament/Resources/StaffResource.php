@@ -78,6 +78,10 @@ class StaffResource extends Resource
                                     Forms\Components\TextInput::make('class_name')
                                         ->label('Kelas')
                                         ->maxLength(255),
+                                    Forms\Components\TextInput::make('angkatan')
+                                        ->label('Angkatan')
+                                        ->placeholder('Contoh: 2026 / Angkatan V')
+                                        ->maxLength(100),
                                     Forms\Components\Grid::make([
                                         'default' => 1,
                                         'md' => 3,

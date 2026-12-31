@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceDetail;
 use App\Models\Employee;
 use App\Models\Staff;
 use Illuminate\Http\Request;
@@ -37,6 +38,28 @@ class StaffController extends Controller
     public function pelatih(Request $request): View
     {
         return $this->renderStaffList($request, 'pelatih');
+    }
+
+    public function show(Staff $staff): View
+    {
+        abort_unless($staff->category === 'sanggar', 404);
+
+        $staff->load([
+            'division',
+            'achievements' => fn ($query) => $query->orderByDesc('year'),
+        ]);
+
+        $attendanceCount = AttendanceDetail::query()
+            ->where('status', 'Hadir')
+            ->where(function ($query) use ($staff): void {
+                $query->where('staff_id', $staff->id)
+                    ->orWhereHas('memberRegistration', fn ($reg) => $reg->where('name', $staff->name));
+            })
+            ->count();
+
+        $angkatan = $staff->angkatan ?: ($staff->created_at?->format('Y') ?? '-');
+
+        return view('staff_detail', compact('staff', 'attendanceCount', 'angkatan'));
     }
 
     private function renderStaffList(Request $request, ?string $category): View

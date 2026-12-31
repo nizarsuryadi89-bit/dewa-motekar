@@ -41,6 +41,7 @@ Route::get('/nonoman/sanggar', [StaffController::class, 'sanggar'])->name('staff
 Route::get('/nonoman/manajemen', [StaffController::class, 'manajemen'])->name('staff.manajemen');
 Route::get('/nonoman/karyawan', [StaffController::class, 'karyawan'])->name('staff.karyawan');
 Route::get('/nonoman/pelatih', [StaffController::class, 'pelatih'])->name('staff.pelatih');
+Route::get('/nonoman/{staff}', [StaffController::class, 'show'])->whereNumber('staff')->name('staff.show');
 
 Route::get('/daftar', [RegistrationController::class, 'create'])->name('registration.create');
 Route::post('/daftar', [RegistrationController::class, 'store'])

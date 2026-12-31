@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Translatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Staff extends Model
 {
@@ -17,6 +18,7 @@ class Staff extends Model
         'address',
         'division_id',
         'class_name',
+        'angkatan',
         'school',
         'birth_place',
         'birth_date',
@@ -41,5 +43,15 @@ class Staff extends Model
     public function division(): BelongsTo
     {
         return $this->belongsTo(Division::class);
+    }
+
+    public function achievements(): HasMany
+    {
+        return $this->hasMany(Achievement::class, 'staff_id');
+    }
+
+    public function attendanceDetails(): HasMany
+    {
+        return $this->hasMany(AttendanceDetail::class, 'staff_id');
     }
 }
