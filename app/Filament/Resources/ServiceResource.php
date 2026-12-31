@@ -161,7 +161,7 @@ class ServiceResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ServiceResource\RelationManagers\ItemsRelationManager::class,
         ];
     }
 

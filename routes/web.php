@@ -36,6 +36,9 @@ Route::get('/pelayanan/siraman', [ServiceController::class, 'siraman'])->name('s
 Route::get('/pelayanan/sisingaan', [ServiceController::class, 'sisingaan'])->name('services.sisingaan');
 Route::get('/pelayanan/bintang-tamu', [ServiceController::class, 'bintangTamu'])->name('services.bintang-tamu');
 Route::get('/pelayanan/makeup-tari', [ServiceController::class, 'makeupTari'])->name('services.makeup-tari');
+Route::post('/pelayanan/makeup-tari/book', [ServiceController::class, 'bookMakeup'])
+    ->middleware('throttle:10,1')
+    ->name('services.makeup-tari.book');
 Route::get('/sewa-kostum', [CostumeController::class, 'index'])->name('costumes.index');
 
 // Data Nonoman

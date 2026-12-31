@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer(['layouts.frontend', 'home', 'profile', 'costumes', 'legal', 'page'], function ($view): void {
+        View::composer(['layouts.frontend', 'home', 'profile', 'costumes', 'legal', 'page', 'service_catalog', 'makeup_catalog'], function ($view): void {
             $request = request();
 
             if (! $request->attributes->has('_site_setting')) {
