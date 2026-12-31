@@ -40,6 +40,7 @@ Route::get('/nonoman', [StaffController::class, 'index'])->name('staff.index');
 Route::get('/nonoman/sanggar', [StaffController::class, 'sanggar'])->name('staff.sanggar');
 Route::get('/nonoman/manajemen', [StaffController::class, 'manajemen'])->name('staff.manajemen');
 Route::get('/nonoman/karyawan', [StaffController::class, 'karyawan'])->name('staff.karyawan');
+Route::get('/nonoman/pelatih', [StaffController::class, 'pelatih'])->name('staff.pelatih');
 
 Route::get('/daftar', [RegistrationController::class, 'create'])->name('registration.create');
 Route::post('/daftar', [RegistrationController::class, 'store'])

@@ -1,12 +1,12 @@
 @extends("layouts.frontend")
 
-@section('title', __('Data Nonoman'))
+@section('title', $pageHeading ?? __('Data Nonoman'))
 
 @section('content')
 <!-- Header Nonoman -->
 <div class="bg-gray-900 dark:bg-black py-12 md:py-16 transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight uppercase mb-3">{{ __('Data Nonoman') }} {{ $category ? '- ' . __(ucfirst($category)) : '' }}</h1>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight uppercase mb-3">{{ $pageHeading ?? __('Data Nonoman') }}</h1>
         <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto">{{ __('Tim di balik Dewa Motekar.') }}</p>
     </div>
 </div>
@@ -22,6 +22,10 @@
                 <a href="{{ route('staff.sanggar') }}"
                    class="px-4 py-2 rounded-full text-sm font-semibold transition {{ $category === 'sanggar' ? 'bg-upi-red text-white shadow-sm' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-upi-red' }}">
                     {{ __('Sanggar') }}
+                </a>
+                <a href="{{ route('staff.pelatih') }}"
+                   class="px-4 py-2 rounded-full text-sm font-semibold transition {{ $category === 'pelatih' ? 'bg-upi-red text-white shadow-sm' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-upi-red' }}">
+                    {{ __('Pelatih') }}
                 </a>
                 <a href="{{ route('staff.manajemen') }}"
                    class="px-4 py-2 rounded-full text-sm font-semibold transition {{ $category === 'manajemen' ? 'bg-upi-red text-white shadow-sm' : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-upi-red' }}">
@@ -67,6 +71,7 @@
                 @endphp
                 <span class="mt-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
                     {{ $badgeCategory == 'sanggar' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : '' }}
+                    {{ $badgeCategory == 'pelatih' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' : '' }}
                     {{ $badgeCategory == 'manajemen' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : '' }}
                     {{ $badgeCategory == 'karyawan' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : '' }}
                 ">

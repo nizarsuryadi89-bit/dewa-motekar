@@ -9,7 +9,7 @@ use Illuminate\View\View;
 
 class StaffController extends Controller
 {
-    private const VALID_CATEGORIES = ['sanggar', 'manajemen', 'karyawan'];
+    private const VALID_CATEGORIES = ['sanggar', 'manajemen', 'karyawan', 'pelatih'];
 
     public function index(Request $request): View
     {
@@ -34,10 +34,15 @@ class StaffController extends Controller
         return $this->renderStaffList($request, 'karyawan');
     }
 
+    public function pelatih(Request $request): View
+    {
+        return $this->renderStaffList($request, 'pelatih');
+    }
+
     private function renderStaffList(Request $request, ?string $category): View
     {
         $search = trim((string) $request->query('q', ''));
-        $isEmployeeCategory = in_array($category, ['manajemen', 'karyawan'], true);
+        $isEmployeeCategory = in_array($category, ['manajemen', 'karyawan', 'pelatih'], true);
 
         $staffs = ($isEmployeeCategory
             ? Employee::query()->where('is_active', true)->where('role_type', $category)
@@ -57,6 +62,13 @@ class StaffController extends Controller
             ->paginate(24)
             ->withQueryString();
 
-        return view('staff', compact('staffs', 'category', 'search'));
+        $pageHeading = match ($category) {
+            'manajemen' => __('Data Manajemen'),
+            'karyawan' => __('Data Karyawan'),
+            'pelatih' => __('Data Pelatih'),
+            default => __('Data Nonoman'),
+        };
+
+        return view('staff', compact('staffs', 'category', 'search', 'pageHeading'));
     }
 }

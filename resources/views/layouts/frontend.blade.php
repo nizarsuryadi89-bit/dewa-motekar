@@ -382,6 +382,8 @@
                                     <div class="bg-white dark:bg-[#1f151b] rounded-2xl shadow-2xl border border-gold/20 py-2 overflow-hidden">
                                         <a href="{{ route('staff.sanggar') }}"
                                             class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Sanggar') }}</a>
+                                        <a href="{{ route('staff.pelatih') }}"
+                                            class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Pelatih') }}</a>
                                         <a href="{{ route('staff.manajemen') }}"
                                             class="block px-4 py-2.5 text-sm font-medium text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Manajemen') }}</a>
                                         <a href="{{ route('staff.karyawan') }}"
@@ -493,6 +495,7 @@
                             </button>
                             <div x-show="submenuOpen" x-cloak class="pl-4 pr-2 py-1.5 space-y-1 bg-black/20 rounded-xl mt-1">
                                 <a href="{{ route('staff.sanggar') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Sanggar') }}</a>
+                                <a href="{{ route('staff.pelatih') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Pelatih') }}</a>
                                 <a href="{{ route('staff.manajemen') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Manajemen') }}</a>
                                 <a href="{{ route('staff.karyawan') }}" class="block px-3 py-2 text-sm text-stone-200 hover:text-gold-light rounded-lg">{{ __('Karyawan') }}</a>
                             </div>
