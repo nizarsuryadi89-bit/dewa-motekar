@@ -49,17 +49,32 @@ class StaffController extends Controller
             'achievements' => fn ($query) => $query->orderByDesc('year'),
         ]);
 
-        $attendanceCount = AttendanceDetail::query()
-            ->where('status', 'Hadir')
+        $attendanceRecords = AttendanceDetail::query()
+            ->with(['attendance.coach', 'attendance.user'])
             ->where(function ($query) use ($staff): void {
                 $query->where('staff_id', $staff->id)
                     ->orWhereHas('memberRegistration', fn ($reg) => $reg->where('name', $staff->name));
             })
-            ->count();
+            ->join('attendances', 'attendances.id', '=', 'attendance_details.attendance_id')
+            ->orderByDesc('attendances.date')
+            ->select('attendance_details.*')
+            ->get();
+
+        $totalSessions = $attendanceRecords->count();
+        $attendanceCount = $attendanceRecords->where('status', 'Hadir')->count();
+        $attendanceRate = $totalSessions > 0 ? (int) round(($attendanceCount / $totalSessions) * 100) : 0;
+        $recentAttendances = $attendanceRecords->take(8);
 
         $angkatan = $staff->angkatan ?: ($staff->created_at?->format('Y') ?? '-');
 
-        return view('staff_detail', compact('staff', 'attendanceCount', 'angkatan'));
+        return view('staff_detail', compact(
+            'staff',
+            'attendanceCount',
+            'totalSessions',
+            'attendanceRate',
+            'recentAttendances',
+            'angkatan',
+        ));
     }
 
     private function renderStaffList(Request $request, ?string $category): View
