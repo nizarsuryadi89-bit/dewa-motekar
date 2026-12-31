@@ -58,6 +58,7 @@ class ServiceResource extends Resource
                                 ->maxLength(255),
                             Forms\Components\TextInput::make('slug')
                                 ->label('Slug URL')
+                                ->helperText('Slug menu: sanggar-tari, upacara-adat, siraman, sisingaan, bintang-tamu, makeup-tari')
                                 ->required()
                                 ->maxLength(255)
                                 ->unique(ignoreRecord: true)
@@ -95,6 +96,7 @@ class ServiceResource extends Resource
                                     Forms\Components\FileUpload::make('image')
                                         ->label('Foto Layanan')
                                         ->image()
+                                        ->disk('public')
                                         ->directory('services')
                                         ->imagePreviewHeight('200')
                                         ->openable()
@@ -112,10 +114,16 @@ class ServiceResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('image')
                     ->label('Foto')
+                    ->disk('public')
                     ->square(),
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama Layanan')
                     ->weight('semibold')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('slug')
+                    ->label('Slug')
+                    ->badge()
+                    ->color('gray')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('price')
                     ->label('Estimasi Tarif')

@@ -15,67 +15,72 @@ class ServiceController extends Controller
 
     public function bintangTamu()
     {
-        $content = __('messages.guest_service_content');
-
-        return view('page', [
-            'title' => __('Bintang Tamu / Penyambutan Pejabat'),
-            'content' => $content,
-            'image' => 'https://picsum.photos/seed/bintang/1200/600',
-        ]);
+        return $this->renderServicePage(
+            'bintang-tamu',
+            __('Bintang Tamu / Penyambutan Pejabat'),
+            __('messages.guest_service_content'),
+            'https://picsum.photos/seed/bintang/1200/600',
+        );
     }
 
     public function upacaraAdat()
     {
-        $content = __('messages.ceremony_service_content');
-
-        return view('page', [
-            'title' => __('Upacara Adat'),
-            'content' => $content,
-            'image' => 'https://picsum.photos/seed/adat/1200/600',
-        ]);
+        return $this->renderServicePage(
+            'upacara-adat',
+            __('Upacara Adat'),
+            __('messages.ceremony_service_content'),
+            'https://picsum.photos/seed/adat/1200/600',
+        );
     }
 
     public function siraman()
     {
-        $content = __('messages.siraman_service_content');
-
-        return view('page', [
-            'title' => __('Siraman'),
-            'content' => $content,
-            'image' => 'https://picsum.photos/seed/siraman/1200/600',
-        ]);
+        return $this->renderServicePage(
+            'siraman',
+            __('Siraman'),
+            __('messages.siraman_service_content'),
+            'https://picsum.photos/seed/siraman/1200/600',
+        );
     }
 
     public function sisingaan()
     {
-        $content = __('messages.sisingaan_service_content');
-
-        return view('page', [
-            'title' => __('Sisingaan'),
-            'content' => $content,
-            'image' => 'https://picsum.photos/seed/sisingaan/1200/600',
-        ]);
+        return $this->renderServicePage(
+            'sisingaan',
+            __('Sisingaan'),
+            __('messages.sisingaan_service_content'),
+            'https://picsum.photos/seed/sisingaan/1200/600',
+        );
     }
 
     public function sanggarTari()
     {
-        $content = __('messages.dance_service_content');
-
-        return view('page', [
-            'title' => __('Sanggar Tari'),
-            'content' => $content,
-            'image' => 'https://picsum.photos/seed/tari/1200/600',
-        ]);
+        return $this->renderServicePage(
+            'sanggar-tari',
+            __('Sanggar Tari'),
+            __('messages.dance_service_content'),
+            'https://picsum.photos/seed/tari/1200/600',
+        );
     }
 
     public function makeupTari()
     {
-        $content = __('messages.makeup_service_content');
+        return $this->renderServicePage(
+            'makeup-tari',
+            __('Jasa MakeUP Tari'),
+            __('messages.makeup_service_content'),
+            'https://picsum.photos/seed/makeup/1200/600',
+        );
+    }
+
+    private function renderServicePage(string $slug, string $fallbackTitle, string $fallbackContent, string $fallbackImage)
+    {
+        $service = Service::query()->where('slug', $slug)->first();
 
         return view('page', [
-            'title' => __('Jasa MakeUP Tari'),
-            'content' => $content,
-            'image' => 'https://picsum.photos/seed/makeup/1200/600',
+            'title' => $service?->getTranslation('name') ?: $fallbackTitle,
+            'content' => $service?->getTranslation('description') ?: $fallbackContent,
+            'image' => $service?->image ?: $fallbackImage,
         ]);
     }
 }
