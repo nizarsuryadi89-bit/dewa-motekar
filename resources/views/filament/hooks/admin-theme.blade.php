@@ -1,3 +1,18 @@
+<link rel="manifest" href="{{ route('pwa.manifest') }}">
+<meta name="theme-color" content="#9e1b32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ route('pwa.icon', 'apple') }}">
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+</script>
+
 <style>
     :root {
         --dm-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;

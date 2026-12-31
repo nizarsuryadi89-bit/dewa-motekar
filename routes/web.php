@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\AgentReadinessController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CostumeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StaffController;
@@ -44,8 +46,27 @@ Route::post('/daftar', [RegistrationController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('registration.store');
 
+// About, Contact & Legal Trust Pages
+Route::get('/about', [AgentReadinessController::class, 'about'])->name('about');
+Route::get('/contact', [AgentReadinessController::class, 'contact'])->name('contact');
+Route::get('/privacy-policy', [AgentReadinessController::class, 'privacy'])->name('privacy');
+Route::get('/terms', [AgentReadinessController::class, 'terms'])->name('terms');
+
+// Agent-Readiness Discovery & MCP Endpoints
+Route::get('/sitemap.xml', [AgentReadinessController::class, 'sitemap'])->name('sitemap');
+Route::get('/llms.txt', [AgentReadinessController::class, 'llmsTxt'])->name('llms.txt');
+Route::get('/.well-known/mcp/server-card.json', [AgentReadinessController::class, 'serverCard'])->name('mcp.server-card');
+Route::post('/mcp', [AgentReadinessController::class, 'mcpEndpoint'])->name('mcp.endpoint');
+
 Route::get('/lang/{locale}', function (Request $request, string $locale): RedirectResponse {
     $request->session()->put('locale', $locale);
 
     return redirect()->back(fallback: route('home'));
 })->whereIn('locale', ['id', 'en'])->name('lang.switch');
+
+// Progressive Web App (PWA)
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/pwa/icon/{variant}', [PwaController::class, 'icon'])
+    ->whereIn('variant', ['192', '512', 'maskable', 'apple'])
+    ->name('pwa.icon');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');

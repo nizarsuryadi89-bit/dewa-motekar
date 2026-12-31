@@ -27,6 +27,7 @@
 
             <!-- Right: Content -->
             <div class="lg:col-span-7 prose prose-lg prose-red dark:prose-invert text-gray-800 dark:text-gray-200">
+                <h1 class="font-display text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">{{ $title }}</h1>
                 {!! str_replace(['<h3>', '<li>'], ['<h3 class="text-2xl font-bold text-gray-900 dark:text-white mt-8 mb-4">', '<li class="mb-4 flex items-start">'], (string) str($content ?? '')->sanitizeHtml()) !!}
             </div>
 

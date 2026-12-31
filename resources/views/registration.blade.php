@@ -24,7 +24,9 @@
             </div>
             @endif
 
-            <form action="{{ route('registration.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+            <form action="{{ route('registration.store') }}" method="POST" enctype="multipart/form-data" class="space-y-6"
+                toolname="register_dewa_motekar_member"
+                tooldescription="Submit a new member registration application for Dewa Motekar Cultural Arts Studio.">
                 @csrf
                 
                 <div>

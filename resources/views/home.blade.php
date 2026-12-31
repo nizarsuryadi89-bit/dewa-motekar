@@ -27,8 +27,18 @@
                                             </div>
 
                                             @if($slider->getTranslation('title'))
+                                                @if($loop->first)
+                                                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-5 leading-[1.12] tracking-tight drop-shadow-sm">
+                                                        {{ $slider->getTranslation('title') }}
+                                                    </h1>
+                                                @else
+                                                    <h2 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-5 leading-[1.12] tracking-tight drop-shadow-sm">
+                                                        {{ $slider->getTranslation('title') }}
+                                                    </h2>
+                                                @endif
+                                            @elseif($loop->first)
                                                 <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-5 leading-[1.12] tracking-tight drop-shadow-sm">
-                                                    {{ $slider->getTranslation('title') }}
+                                                    {{ $setting?->site_name ?? 'Dewa Motekar' }}
                                                 </h1>
                                             @endif
 
@@ -695,6 +705,55 @@
         </div>
     </section>
 @endsection
+
+@push('json_ld')
+@php
+    $homeJsonLdNodes = [];
+    $orgId = rtrim(url('/'), '/').'#organization';
+
+    $homeJsonLdNodes[] = [
+        '@type' => 'Service',
+        'name' => 'Sanggar Tari & Pertunjukan Seni Budaya',
+        'serviceType' => 'Cultural Arts Training, Traditional Ceremonies & Costume Rental',
+        'provider' => ['@id' => $orgId],
+        'areaServed' => 'Indonesia',
+        'url' => route('services.index'),
+    ];
+
+    foreach ($events->take(4) as $event) {
+        $homeJsonLdNodes[] = [
+            '@type' => 'Event',
+            'name' => $event->getTranslation('name'),
+            'startDate' => $event->event_date,
+            'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+            'eventStatus' => 'https://schema.org/EventScheduled',
+            'location' => [
+                '@type' => 'Place',
+                'name' => $event->getTranslation('location') ?: ($setting?->address ?: 'Tasikmalaya'),
+            ],
+            'organizer' => ['@id' => $orgId],
+            'url' => route('programs.agenda'),
+        ];
+    }
+
+    foreach ($articles->take(4) as $article) {
+        $homeJsonLdNodes[] = [
+            '@type' => 'Article',
+            'headline' => $article->getTranslation('title'),
+            'datePublished' => $article->published_at ? \Illuminate\Support\Carbon::parse($article->published_at)->toAtomString() : null,
+            'publisher' => ['@id' => $orgId],
+            'url' => route('article.show', $article->slug),
+            'image' => $article->thumbnail ? url(Storage::url($article->thumbnail)) : null,
+        ];
+    }
+
+    $homeJsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => array_map(fn (array $node) => array_filter($node, fn ($v) => $v !== null && $v !== ''), $homeJsonLdNodes),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($homeJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+@endpush
 
 @push('scripts')
 <script>

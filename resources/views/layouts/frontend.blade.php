@@ -4,14 +4,111 @@
     x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val))" :class="{ 'dark': darkMode }">
 
 <head>
+    @php
+        $siteName = $setting?->site_name ?? 'Dewa Motekar';
+        $defaultDescription = $setting?->getTranslation('motto')
+            ?: __('Melestarikan kearifan lokal melalui seni dan budaya, serta membangun generasi yang kreatif dan inovatif dalam menjawab tantangan global.');
+        $metaDescription = trim(strip_tags($__env->yieldContent('meta_description', $defaultDescription)));
+        $canonicalUrl = trim($__env->yieldContent('canonical', url()->current()));
+        $siteBaseUrl = rtrim(url('/'), '/');
+        $siteLogoUrl = ($setting && $setting->logo) ? url(Storage::url($setting->logo)) : url('/favicon.ico');
+        $contactEmail = $setting?->email ?: 'info@dewamotekar.zarnizar.com';
+        $contactPhone = $setting?->whatsapp_number ?: '+62 812-2463-2720';
+        $contactPhoneHref = preg_replace('/[^0-9+]/', '', $contactPhone);
+        $contactAddress = $setting?->address ?: 'Tasikmalaya, Jawa Barat, Indonesia';
+
+        $sameAsLinks = array_values(array_filter([
+            $setting?->facebook_url,
+            $setting?->instagram_url,
+            $setting?->youtube_url,
+        ], fn ($v) => is_string($v) && trim($v) !== ''));
+
+        if ($sameAsLinks === []) {
+            $sameAsLinks = [
+                'https://www.instagram.com/dewamotekar_pro/?hl=id',
+                'https://www.youtube.com/@DewaMotekar_pro',
+            ];
+        }
+
+        $baseJsonLd = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => ['LocalBusiness', 'PerformingGroup', 'Organization'],
+                    '@id' => "{$siteBaseUrl}#organization",
+                    'name' => $siteName,
+                    'url' => $siteBaseUrl,
+                    'logo' => $siteLogoUrl,
+                    'image' => $siteLogoUrl,
+                    'description' => $metaDescription,
+                    'email' => $contactEmail,
+                    'telephone' => $contactPhone,
+                    'address' => [
+                        '@type' => 'PostalAddress',
+                        'streetAddress' => $contactAddress,
+                        'addressLocality' => 'Tasikmalaya',
+                        'addressRegion' => 'Jawa Barat',
+                        'addressCountry' => 'ID',
+                    ],
+                    'contactPoint' => [
+                        '@type' => 'ContactPoint',
+                        'telephone' => $contactPhone,
+                        'email' => $contactEmail,
+                        'contactType' => 'customer service',
+                        'availableLanguage' => ['Indonesian', 'English'],
+                    ],
+                    'sameAs' => $sameAsLinks,
+                ],
+                [
+                    '@type' => 'WebSite',
+                    '@id' => "{$siteBaseUrl}#website",
+                    'url' => $siteBaseUrl,
+                    'name' => $siteName,
+                    'inLanguage' => ['id', 'en'],
+                    'publisher' => ['@id' => "{$siteBaseUrl}#organization"],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => route('programs.index').'?q={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+                [
+                    '@type' => 'WebPage',
+                    '@id' => "{$canonicalUrl}#webpage",
+                    'url' => $canonicalUrl,
+                    'name' => trim($__env->yieldContent('title') ? $__env->yieldContent('title').' | '.$siteName : $siteName),
+                    'description' => $metaDescription,
+                    'isPartOf' => ['@id' => "{$siteBaseUrl}#website"],
+                    'about' => ['@id' => "{$siteBaseUrl}#organization"],
+                ],
+            ],
+        ];
+    @endphp
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@hasSection('title')@yield('title') | @endif{{ $setting?->site_name ?? 'Dewa Motekar' }}</title>
+    <title>@hasSection('title')@yield('title') | @endif{{ $siteName }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" type="text/markdown" href="{{ route('llms.txt') }}" title="LLMs.txt">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="@hasSection('title')@yield('title') | @endif{{ $siteName }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $siteLogoUrl }}">
+    <script type="application/ld+json">{!! json_encode($baseJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    @stack('json_ld')
     @if(isset($setting) && $setting->logo)
-        <link rel="icon" type="image/png" href="{{ Storage::url($setting->logo) }}">
+        <link rel="icon" href="{{ Storage::url($setting->logo) }}">
     @else
         <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     @endif
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <meta name="theme-color" content="#9e1b32">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="{{ $siteName }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ route('pwa.icon', 'apple') }}">
 
     <!-- Editorial Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -475,7 +572,9 @@
                             <h2 id="slide-over-title" class="font-display text-2xl font-semibold text-white mb-6">
                                 {{ __('Pencarian Dewa Motekar') }}
                             </h2>
-                            <form action="{{ route('programs.index') }}" method="GET" class="space-y-4">
+                            <form action="{{ route('programs.index') }}" method="GET" class="space-y-4"
+                                toolname="search_dewa_motekar_programs"
+                                tooldescription="Search Dewa Motekar cultural arts training programs and events by keyword.">
                                 <div>
                                     <label for="search" class="sr-only">{{ __('Kata Kunci') }}</label>
                                     <input type="text" name="q" id="search"
@@ -572,14 +671,16 @@
                     <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-gold-light mb-5">{{ __('Tautan') }}</h3>
                     <ul class="space-y-3 text-sm">
                         <li><a href="{{ route('home') }}" class="hover:text-gold-light transition-colors">{{ __('Beranda') }}</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-gold-light transition-colors">{{ __('Tentang Kami') }}</a></li>
                         <li><a href="{{ route('profile.index') }}" class="hover:text-gold-light transition-colors">{{ __('Profil') }}</a></li>
                         <li><a href="{{ route('programs.index') }}" class="hover:text-gold-light transition-colors">{{ __('Program dan Agenda') }}</a></li>
                         <li><a href="/#berita" class="hover:text-gold-light transition-colors">{{ __('Berita & Informasi') }}</a></li>
                         <li><a href="{{ route('registration.create') }}" class="hover:text-gold-light transition-colors">{{ __('Daftar Member') }}</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-gold-light transition-colors">{{ __('Kontak Kami') }}</a></li>
                     </ul>
                 </div>
 
-                <!-- Services Column -->
+                <!-- Services & Legal Column -->
                 <div class="lg:col-span-2">
                     <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-gold-light mb-5">{{ __('Pelayanan') }}</h3>
                     <ul class="space-y-3 text-sm">
@@ -587,6 +688,8 @@
                         <li><a href="{{ route('services.upacara-adat') }}" class="hover:text-gold-light transition-colors">{{ __('Upacara Adat') }}</a></li>
                         <li><a href="{{ route('costumes.index') }}" class="hover:text-gold-light transition-colors">{{ __('Rental Kostum') }}</a></li>
                         <li><a href="{{ route('services.sanggar-tari') }}" class="hover:text-gold-light transition-colors">{{ __('Sanggar Tari') }}</a></li>
+                        <li class="pt-2 border-t border-white/10"><a href="{{ route('privacy') }}" class="hover:text-gold-light transition-colors">{{ __('Kebijakan Privasi') }}</a></li>
+                        <li><a href="{{ route('terms') }}" class="hover:text-gold-light transition-colors">{{ __('Syarat & Ketentuan') }}</a></li>
                     </ul>
                 </div>
 
@@ -594,36 +697,30 @@
                 <div class="lg:col-span-3">
                     <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-gold-light mb-5">{{ __('Kontak Kami') }}</h3>
                     <ul class="space-y-3.5 text-sm">
-                        <li class="font-semibold text-white">{{ $setting?->site_name ?? 'Dewa Motekar' }}</li>
-                        @if($setting?->address)
-                            <li class="flex items-start gap-2.5 leading-relaxed">
-                                <svg class="w-4 h-4 text-gold-light shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                <span>{{ $setting->address }}</span>
-                            </li>
-                        @endif
-                        @if($setting?->whatsapp_number)
-                            <li class="flex items-center gap-2.5">
-                                <svg class="w-4 h-4 text-gold-light shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                                </svg>
-                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $setting->whatsapp_number) }}" class="hover:text-gold-light transition-colors">
-                                    {{ __('messages.phone_whatsapp') }}: {{ $setting->whatsapp_number }}
-                                </a>
-                            </li>
-                        @endif
-                        @if($setting?->email)
-                            <li class="flex items-center gap-2.5">
-                                <svg class="w-4 h-4 text-gold-light shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                                </svg>
-                                <a href="mailto:{{ $setting->email }}" class="hover:text-gold-light transition-colors">
-                                    {{ $setting->email }}
-                                </a>
-                            </li>
-                        @endif
+                        <li class="font-semibold text-white">{{ $siteName }}</li>
+                        <li class="flex items-start gap-2.5 leading-relaxed">
+                            <svg class="w-4 h-4 text-gold-light shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>{{ $contactAddress }}</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-gold-light shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                            </svg>
+                            <a href="tel:{{ $contactPhoneHref }}" class="hover:text-gold-light transition-colors">
+                                {{ __('messages.phone_whatsapp') }}: {{ $contactPhone }}
+                            </a>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-gold-light shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <a href="mailto:{{ $contactEmail }}" class="hover:text-gold-light transition-colors">
+                                {{ $contactEmail }}
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -648,6 +745,48 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            if ('modelContext' in navigator && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+                navigator.modelContext.registerTool({
+                    name: 'get_studio_info',
+                    description: 'Retrieve Dewa Motekar Cultural Arts Studio overview, contact details, schedules, services, and costume pricing in Markdown.',
+                    inputSchema: { type: 'object', properties: {} },
+                    async execute() {
+                        const res = await fetch({{ \Illuminate\Support\Js::from(route('llms.txt')) }});
+                        return { content: [{ type: 'text', text: await res.text() }] };
+                    },
+                });
+
+                navigator.modelContext.registerTool({
+                    name: 'search_programs',
+                    description: 'Search Dewa Motekar cultural arts training programs and events by keyword.',
+                    inputSchema: {
+                        type: 'object',
+                        properties: {
+                            query: { type: 'string', description: 'Keyword to filter programs' },
+                        },
+                        required: ['query'],
+                    },
+                    async execute(args) {
+                        const url = new URL({{ \Illuminate\Support\Js::from(route('programs.index')) }}, window.location.origin);
+                        if (args && args.query) {
+                            url.searchParams.set('q', String(args.query));
+                        }
+                        const res = await fetch(url.toString(), { headers: { Accept: 'text/markdown' } });
+                        return { content: [{ type: 'text', text: await res.text() }] };
+                    },
+                });
+
+                navigator.modelContext.registerTool({
+                    name: 'list_costume_rentals',
+                    description: 'Retrieve Dewa Motekar traditional costume rental catalog and daily rental pricing.',
+                    inputSchema: { type: 'object', properties: {} },
+                    async execute() {
+                        const res = await fetch({{ \Illuminate\Support\Js::from(route('costumes.index')) }}, { headers: { Accept: 'text/markdown' } });
+                        return { content: [{ type: 'text', text: await res.text() }] };
+                    },
+                });
+            }
+
             const revealEls = document.querySelectorAll('.reveal-up');
             if (!revealEls.length) return;
             if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -664,6 +803,83 @@
             }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
             revealEls.forEach(el => observer.observe(el));
         });
+    </script>
+    <!-- PWA Install Banner -->
+    <div id="dm-pwa-install"
+        class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-[95] rounded-2xl border border-gold-light/35 bg-gradient-to-br from-[#4b101c] via-[#6d1828] to-[#3a0c16] p-4 text-white shadow-2xl backdrop-blur-md">
+        <div class="flex items-start gap-3.5">
+            <img src="{{ route('pwa.icon', '192') }}" alt="{{ $siteName }}"
+                class="h-12 w-12 shrink-0 rounded-xl border border-gold-light/35 object-cover bg-white/10">
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-white leading-snug">
+                    {{ __('Pasang Aplikasi') }} {{ $siteName }}
+                </p>
+                <p class="mt-0.5 text-xs text-stone-200/85 leading-relaxed">
+                    {{ __('Akses lebih cepat langsung dari layar utama HP atau desktop Anda.') }}
+                </p>
+                <div class="mt-3 flex items-center gap-2">
+                    <button type="button" id="dm-pwa-install-btn"
+                        class="site-button site-button--gold px-4 py-1.5 text-xs">
+                        {{ __('Pasang Sekarang') }}
+                    </button>
+                    <button type="button" id="dm-pwa-dismiss-btn"
+                        class="rounded-full px-3 py-1.5 text-xs font-medium text-stone-200/80 hover:text-white hover:bg-white/10 transition">
+                        {{ __('Nanti') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/sw.js').catch(function () {});
+            });
+        }
+
+        (function () {
+            const banner = document.getElementById('dm-pwa-install');
+            const installBtn = document.getElementById('dm-pwa-install-btn');
+            const dismissBtn = document.getElementById('dm-pwa-dismiss-btn');
+            if (!banner || !installBtn || !dismissBtn) return;
+
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const dismissedAt = Number(localStorage.getItem('dm_pwa_dismissed_at') || '0');
+            const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+            if (isStandalone || (dismissedAt && Date.now() - dismissedAt < sevenDaysMs)) {
+                return;
+            }
+
+            let deferredPrompt = null;
+
+            window.addEventListener('beforeinstallprompt', function (event) {
+                event.preventDefault();
+                deferredPrompt = event;
+                banner.classList.remove('hidden');
+            });
+
+            installBtn.addEventListener('click', async function () {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                try {
+                    await deferredPrompt.userChoice;
+                } finally {
+                    deferredPrompt = null;
+                    banner.classList.add('hidden');
+                }
+            });
+
+            dismissBtn.addEventListener('click', function () {
+                localStorage.setItem('dm_pwa_dismissed_at', String(Date.now()));
+                banner.classList.add('hidden');
+            });
+
+            window.addEventListener('appinstalled', function () {
+                banner.classList.add('hidden');
+            });
+        })();
     </script>
     @stack('scripts')
 </body>

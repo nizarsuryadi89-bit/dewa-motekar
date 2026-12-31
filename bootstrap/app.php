@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AgentReadinessMiddleware;
+use App\Http\Middleware\LocalizationMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,8 +14,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: [
+            'mcp',
+        ]);
         $middleware->web(append: [
-            \App\Http\Middleware\LocalizationMiddleware::class,
+            LocalizationMiddleware::class,
+            AgentReadinessMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
