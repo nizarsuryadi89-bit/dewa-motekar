@@ -52,6 +52,8 @@ class NonomanSeeder extends Seeder
                 }
 
                 $existing->update([
+                    'class_name' => $classGroup !== '' ? $classGroup : $existing->class_name,
+                    'school' => $school !== '' ? $school : $existing->school,
                     'position' => $positionId,
                     'position_en' => $positionEn,
                 ]);
@@ -61,6 +63,8 @@ class NonomanSeeder extends Seeder
 
             Staff::query()->create([
                 'name' => $name,
+                'class_name' => $classGroup !== '' ? $classGroup : null,
+                'school' => $school !== '' ? $school : null,
                 'position' => $positionId,
                 'position_en' => $positionEn,
                 'category' => 'sanggar',

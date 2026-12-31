@@ -20,10 +20,13 @@ test('nonoman seeder imports deduplicated sanggar members idempotently', functio
     $this->seed(NonomanSeeder::class);
     $secondCount = Staff::count();
 
+    $zayna = Staff::where('name', 'Zayna Wilsha Alfarizqia')->first();
+
     expect($firstCount)->toBe(605)
         ->and($secondCount)->toBe(605)
         ->and(Staff::where('name', 'Budi Santoso')->first()?->category)->toBe('manajemen')
-        ->and(Staff::where('name', 'Zayna Wilsha Alfarizqia')->first()?->category)->toBe('sanggar');
+        ->and($zayna?->category)->toBe('sanggar')
+        ->and($zayna?->class_name)->toBe('TKBalita Kijang');
 });
 
 test('nonoman page ignores invalid category query and supports search', function (): void {
