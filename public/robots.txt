@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Content-Signal: ai-train=no, search=yes, ai-input=yes
 
-Sitemap: https://dewamotekar.zarnizar.com/sitemap.xml
+Sitemap: https://dewamotekar.com/sitemap.xml

@@ -12,7 +12,7 @@
         $canonicalUrl = trim($__env->yieldContent('canonical', url()->current()));
         $siteBaseUrl = rtrim(url('/'), '/');
         $siteLogoUrl = ($setting && $setting->logo) ? url(Storage::url($setting->logo)) : url('/favicon.ico');
-        $contactEmail = $setting?->email ?: 'info@dewamotekar.zarnizar.com';
+        $contactEmail = $setting?->email ?: 'info@dewamotekar.com';
         $contactPhone = $setting?->whatsapp_number ?: '+62 812-2463-2720';
         $contactPhoneHref = preg_replace('/[^0-9+]/', '', $contactPhone);
         $contactAddress = $setting?->address ?: 'Tasikmalaya, Jawa Barat, Indonesia';

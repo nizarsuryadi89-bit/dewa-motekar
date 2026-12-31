@@ -340,7 +340,7 @@ class AgentReadinessController extends Controller
         $setting = Setting::query()->first();
         $siteName = $setting?->site_name ?: 'Dewa Motekar';
         $motto = $setting?->getTranslation('motto') ?: 'Melestarikan kearifan lokal melalui seni dan budaya, serta membangun generasi yang kreatif dan inovatif dalam menjawab tantangan global.';
-        $email = $setting?->email ?: 'info@dewamotekar.zarnizar.com';
+        $email = $setting?->email ?: 'info@dewamotekar.com';
         $phone = $setting?->whatsapp_number ?: '+62 812-2463-2720';
         $address = $setting?->address ?: 'Tasikmalaya, Jawa Barat, Indonesia';
 
@@ -470,7 +470,7 @@ class AgentReadinessController extends Controller
         return [
             'name' => $setting?->site_name ?: 'Dewa Motekar',
             'motto' => $setting?->getTranslation('motto'),
-            'email' => $setting?->email ?: 'info@dewamotekar.zarnizar.com',
+            'email' => $setting?->email ?: 'info@dewamotekar.com',
             'phone' => $setting?->whatsapp_number ?: '+62 812-2463-2720',
             'address' => $setting?->address ?: 'Tasikmalaya, Jawa Barat, Indonesia',
             'website' => route('home'),

@@ -6,7 +6,7 @@
 @section('content')
     @php
         $siteName = $setting?->site_name ?? 'Dewa Motekar';
-        $contactEmail = $setting?->email ?: 'info@dewamotekar.zarnizar.com';
+        $contactEmail = $setting?->email ?: 'info@dewamotekar.com';
         $contactPhone = $setting?->whatsapp_number ?: '+62 812-2463-2720';
         $contactPhoneHref = preg_replace('/[^0-9+]/', '', $contactPhone);
         $contactAddress = $setting?->address ?: 'Tasikmalaya, Jawa Barat, Indonesia';

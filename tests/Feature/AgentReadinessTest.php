@@ -32,7 +32,7 @@ test('sitemap xml is valid and lists public pages with lastmod dates', function 
 test('robots txt declares sitemap and content signals', function (): void {
     $robots = file_get_contents(public_path('robots.txt'));
 
-    expect($robots)->toContain('Sitemap: https://dewamotekar.zarnizar.com/sitemap.xml')
+    expect($robots)->toContain('Sitemap: https://dewamotekar.com/sitemap.xml')
         ->toContain('Content-Signal:');
 });
 
