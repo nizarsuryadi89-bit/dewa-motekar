@@ -75,6 +75,7 @@ class GalleryResource extends Resource
                             Forms\Components\FileUpload::make('image')
                                 ->label('File Foto')
                                 ->image()
+                                ->disk('public')
                                 ->directory('galleries')
                                 ->imagePreviewHeight('240')
                                 ->openable()
@@ -84,7 +85,8 @@ class GalleryResource extends Resource
                                 ->columnSpanFull(),
                             Forms\Components\TextInput::make('youtube_url')
                                 ->label('Tautan YouTube')
-                                ->placeholder('https://www.youtube.com/watch?v=...')
+                                ->placeholder('https://www.youtube.com/watch?v=... atau /shorts/...')
+                                ->helperText('Mendukung link video YouTube (watch?v=..., youtu.be/..., atau shorts/...).')
                                 ->url()
                                 ->maxLength(255)
                                 ->visible(fn (Forms\Get $get): bool => $get('type') === 'video')
@@ -115,6 +117,7 @@ class GalleryResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('image')
                     ->label('Pratinjau')
+                    ->disk('public')
                     ->square(),
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul')

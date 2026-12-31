@@ -579,9 +579,16 @@
                             {{ __('messages.activity_gallery') }}
                         </h2>
                     </div>
-                    <p class="text-sm sm:text-base text-stone-600 dark:text-stone-400 max-w-md leading-relaxed">
-                        {{ __('Dokumentasi momen pementasan, latihan, dan karya seni terbaik Dewa Motekar.') }}
-                    </p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                        <p class="text-sm sm:text-base text-stone-600 dark:text-stone-400 max-w-md leading-relaxed">
+                            {{ __('Dokumentasi momen pementasan, latihan, dan karya seni terbaik Dewa Motekar.') }}
+                        </p>
+                        <a href="{{ $setting?->youtube_url ?: 'https://www.youtube.com/@DewaMotekar_pro' }}" target="_blank" rel="noopener noreferrer"
+                           class="site-button site-button--wine px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap shrink-0">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            {{ __('Kunjungi Channel YouTube') }}
+                        </a>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -590,7 +597,7 @@
                             $galleryTitle = $gallery->getTranslation('title') ?? '';
                             $youtubeId = null;
                             if ($gallery->type == 'video' && $gallery->youtube_url) {
-                                preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i', $gallery->youtube_url, $match);
+                                preg_match('/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i', $gallery->youtube_url, $match);
                                 $youtubeId = $match[1] ?? null;
                             }
                             $photoUrl = ($gallery->type == 'photo' && $gallery->image) ? Storage::url($gallery->image) : null;
