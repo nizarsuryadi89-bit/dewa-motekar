@@ -86,9 +86,9 @@ class AttendanceResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make('Detail Sesi Absensi')
-                    ->description('Pilih tanggal latihan dan kategori nonoman untuk mencatat kehadiran.')
+                    ->description('Pilih tanggal latihan, kategori nonoman, dan pelatih untuk mencatat kehadiran.')
                     ->icon('heroicon-o-clipboard-document-check')
-                    ->columns(2)
+                    ->columns(3)
                     ->schema([
                         Forms\Components\DatePicker::make('date')
                             ->label('Tanggal Latihan')
@@ -101,6 +101,17 @@ class AttendanceResource extends Resource
                             ->options(self::NONOMAN_CATEGORIES)
                             ->searchable()
                             ->required(),
+                        Forms\Components\Select::make('employee_id')
+                            ->label('Pelatih')
+                            ->placeholder('Pilih pelatih...')
+                            ->relationship(
+                                'coach',
+                                'name',
+                                fn (Builder $query) => $query->where('is_active', true)->where('role_type', 'pelatih')->orderBy('name'),
+                            )
+                            ->searchable()
+                            ->preload()
+                            ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
                     ]),
             ]);
     }
@@ -119,21 +130,48 @@ class AttendanceResource extends Resource
                     ->color('primary')
                     ->placeholder('-')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('user.name')
+                Tables\Columns\TextColumn::make('coach_name')
                     ->label('Pelatih')
-                    ->searchable(),
+                    ->state(fn (Attendance $record): string => $record->coach?->name ?? $record->user?->name ?? '-')
+                    ->searchable(query: function (Builder $query, string $search): void {
+                        $query->whereHas('coach', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                            ->orWhereHas('user', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"));
+                    }),
             ])
             ->defaultSort('date', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('class_name')
                     ->label('Kategori Nonoman')
                     ->options(self::NONOMAN_CATEGORIES),
+                Tables\Filters\SelectFilter::make('employee_id')
+                    ->label('Pelatih')
+                    ->relationship('coach', 'name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('assignCoach')
+                        ->label('Ubah Pelatih')
+                        ->icon('heroicon-o-user-circle')
+                        ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
+                        ->form([
+                            Forms\Components\Select::make('employee_id')
+                                ->label('Pilih Pelatih')
+                                ->options(fn (): array => \App\Models\Employee::query()
+                                    ->where('is_active', true)
+                                    ->where('role_type', 'pelatih')
+                                    ->orderBy('name')
+                                    ->pluck('name', 'id')
+                                    ->all())
+                                ->searchable()
+                                ->required(),
+                        ])
+                        ->action(function (\Illuminate\Database\Eloquent\Collection $records, array $data): void {
+                            $records->each->update(['employee_id' => $data['employee_id']]);
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
