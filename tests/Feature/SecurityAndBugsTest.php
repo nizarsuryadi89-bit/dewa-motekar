@@ -386,3 +386,14 @@ test('all filament resource edit pages and profile page render consistently with
         $this->get($url)->assertSuccessful();
     }
 });
+
+test('public storage fallback route serves valid files and blocks path traversal', function (): void {
+    Storage::fake('public');
+    Storage::disk('public')->put('banners/test.txt', 'hello-storage');
+
+    $this->get('/storage/banners/test.txt')
+        ->assertSuccessful();
+
+    $this->get('/storage/../.env')->assertNotFound();
+    $this->get('/storage/missing-file.jpg')->assertNotFound();
+});
