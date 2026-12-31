@@ -24,9 +24,24 @@ class CreateAttendance extends CreateRecord
         $attendance = $this->record;
         $seenNames = [];
 
+        $className = trim((string) $attendance->class_name);
+
+        if ($className === '') {
+            return;
+        }
+
         $nonoman = Staff::query()
             ->where('category', 'sanggar')
-            ->where('class_name', $attendance->class_name)
+            ->where(function ($query) use ($className): void {
+                $like = 'Anggota '.addcslashes($className, '%_\\').'%';
+
+                $query->where('class_name', $className)
+                    ->orWhere(function ($fallback) use ($like): void {
+                        $fallback->where(function ($empty): void {
+                            $empty->whereNull('class_name')->orWhere('class_name', '');
+                        })->where('position', 'like', $like);
+                    });
+            })
             ->orderBy('name')
             ->get();
 
