@@ -9,5 +9,11 @@ class Staff extends Model
 {
     use Translatable;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'name',
+        'position',
+        'position_en',
+        'photo',
+        'category',
+    ];
 }

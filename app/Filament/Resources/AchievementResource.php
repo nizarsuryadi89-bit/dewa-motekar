@@ -3,7 +3,6 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\AchievementResource\Pages;
-use App\Filament\Resources\AchievementResource\RelationManagers;
 use App\Models\Achievement;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -11,7 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Eloquent\Model;
 
 class AchievementResource extends Resource
 {
@@ -19,63 +18,147 @@ class AchievementResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return true;
+        return (auth()->user()?->isAdmin() ?? false) || (auth()->user()?->isPelatih() ?? false);
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
     }
 
     public static function getEloquentQuery(): Builder
     {
-        if (auth()->user()->role === 'pelatih') {
+        if (auth()->user()?->isPelatih()) {
             return parent::getEloquentQuery()->where('user_id', auth()->id());
         }
+
         return parent::getEloquentQuery();
     }
 
     protected static ?string $navigationIcon = 'heroicon-o-trophy';
-    protected static ?string $navigationGroup = 'Tampilan Website';
+
+    protected static ?string $navigationGroup = 'Konten & Publikasi';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'Prestasi';
+
     protected static ?string $modelLabel = 'Prestasi';
+
+    protected static ?string $pluralModelLabel = 'Prestasi';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                Forms\Components\Select::make('type')
-                    ->label('Kategori Prestasi')
-                    ->options([
-                        'Sanggar' => 'Prestasi Sanggar',
-                        'Siswa' => 'Prestasi Siswa',
-                    ])
-                    ->default('Sanggar')
-                    ->live()
-                    ->required(),
-                Forms\Components\Select::make('member_registration_id')
-                    ->relationship('student', 'name', fn ($query) => $query->where('status', 'Diterima'))
-                    ->label('Nama Siswa')
-                    ->visible(fn (Forms\Get $get) => $get('type') === 'Siswa')
-                    ->required(fn (Forms\Get $get) => $get('type') === 'Siswa'),
-                Forms\Components\TextInput::make('title')
-                    ->label('Judul Prestasi (ID)')
-                    ->required(),
-                Forms\Components\TextInput::make('title_en')
-                    ->label('Judul Prestasi (EN)'),
-                Forms\Components\TextInput::make('year')
-                    ->label('Tahun')
-                    ->required(),
-                Forms\Components\TextInput::make('organizer')
-                    ->label('Penyelenggara / Tingkat (ID)'),
-                Forms\Components\TextInput::make('organizer_en')
-                    ->label('Penyelenggara / Tingkat (EN)'),
-                Forms\Components\Hidden::make('user_id')
-                    ->default(auth()->id()),
-                Forms\Components\RichEditor::make('description')
-                    ->label('Deskripsi (ID)')
-                    ->columnSpanFull(),
-                Forms\Components\RichEditor::make('description_en')
-                    ->label('Deskripsi (EN)')
-                    ->columnSpanFull(),
-                Forms\Components\FileUpload::make('image')
-                    ->label('Foto / Dokumentasi')
-                    ->image()
-                    ->directory('achievements'),
+                Forms\Components\Grid::make([
+                    'default' => 1,
+                    'lg' => 3,
+                ])->schema([
+                    Forms\Components\Section::make('Detail Prestasi')
+                        ->description('Catat judul penghargaan, tahun, penyelenggara, dan deskripsi.')
+                        ->icon('heroicon-o-trophy')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 2,
+                        ])
+                        ->columns(2)
+                        ->schema([
+                            Forms\Components\TextInput::make('title')
+                                ->label('Judul Prestasi (ID)')
+                                ->required()
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('title_en')
+                                ->label('Judul Prestasi (EN)')
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('year')
+                                ->label('Tahun')
+                                ->required()
+                                ->maxLength(10),
+                            Forms\Components\TextInput::make('organizer')
+                                ->label('Penyelenggara / Tingkat (ID)')
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('organizer_en')
+                                ->label('Penyelenggara / Tingkat (EN)')
+                                ->maxLength(255)
+                                ->columnSpanFull(),
+                            Forms\Components\RichEditor::make('description')
+                                ->label('Deskripsi (ID)')
+                                ->columnSpanFull(),
+                            Forms\Components\RichEditor::make('description_en')
+                                ->label('Deskripsi (EN)')
+                                ->columnSpanFull(),
+                        ]),
+
+                    Forms\Components\Group::make()
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 1,
+                        ])
+                        ->schema([
+                            Forms\Components\Section::make('Kategori & Penerima')
+                                ->icon('heroicon-o-academic-cap')
+                                ->schema([
+                                    Forms\Components\ToggleButtons::make('type')
+                                        ->label('Kategori Prestasi')
+                                        ->options([
+                                            'Sanggar' => 'Sanggar',
+                                            'Siswa' => 'Siswa',
+                                        ])
+                                        ->icons([
+                                            'Sanggar' => 'heroicon-m-building-library',
+                                            'Siswa' => 'heroicon-m-user',
+                                        ])
+                                        ->colors([
+                                            'Sanggar' => 'primary',
+                                            'Siswa' => 'success',
+                                        ])
+                                        ->inline()
+                                        ->default('Sanggar')
+                                        ->live()
+                                        ->required(),
+                                    Forms\Components\Select::make('member_registration_id')
+                                        ->relationship('student', 'name', fn ($query) => $query->where('status', 'Diterima'))
+                                        ->label('Nama Siswa')
+                                        ->searchable()
+                                        ->preload()
+                                        ->visible(fn (Forms\Get $get) => $get('type') === 'Siswa')
+                                        ->required(fn (Forms\Get $get) => $get('type') === 'Siswa'),
+                                ]),
+                            Forms\Components\Section::make('Dokumentasi')
+                                ->icon('heroicon-o-photo')
+                                ->schema([
+                                    Forms\Components\FileUpload::make('image')
+                                        ->label('Foto / Piala / Sertifikat')
+                                        ->image()
+                                        ->directory('achievements')
+                                        ->imagePreviewHeight('200')
+                                        ->openable()
+                                        ->downloadable()
+                                        ->maxSize(5120),
+                                ]),
+                        ]),
+                ]),
             ]);
     }
 
@@ -83,6 +166,9 @@ class AchievementResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('image')
+                    ->label('Foto')
+                    ->square(),
                 Tables\Columns\TextColumn::make('type')
                     ->label('Kategori')
                     ->badge()
@@ -91,28 +177,43 @@ class AchievementResource extends Resource
                         'Siswa' => 'success',
                         default => 'gray',
                     }),
+                Tables\Columns\TextColumn::make('title')
+                    ->label('Judul Prestasi')
+                    ->weight('semibold')
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('student.name')
                     ->label('Nama Siswa')
+                    ->placeholder('-')
                     ->searchable()
-                    ->toggleable(isToggledHiddenByDefault: false),
-                Tables\Columns\TextColumn::make('title')
-                    ->searchable(),
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('year')
+                    ->label('Tahun')
+                    ->badge()
+                    ->color('warning')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('organizer')
+                    ->label('Penyelenggara')
+                    ->placeholder('-')
                     ->searchable(),
-                Tables\Columns\ImageColumn::make('image'),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat')
+                    ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Diperbarui')
+                    ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('year', 'desc')
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('type')
+                    ->label('Kategori')
+                    ->options([
+                        'Sanggar' => 'Prestasi Sanggar',
+                        'Siswa' => 'Prestasi Siswa',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

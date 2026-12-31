@@ -3,14 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Program;
+use Illuminate\Http\Request;
 
 class ProgramController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $programs = Program::latest()->get();
+        $search = trim((string) $request->query('q', ''));
 
-        return view('programs', compact('programs'));
+        $programs = Program::query()
+            ->when($search !== '', function ($query) use ($search): void {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+
+                $query->where(function ($nested) use ($like): void {
+                    $nested->where('title', 'like', $like)
+                        ->orWhere('title_en', 'like', $like)
+                        ->orWhere('description', 'like', $like)
+                        ->orWhere('description_en', 'like', $like);
+                });
+            })
+            ->latest()
+            ->get();
+
+        return view('programs', compact('programs', 'search'));
     }
 
     public function agenda()

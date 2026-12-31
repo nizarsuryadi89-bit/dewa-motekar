@@ -40,7 +40,9 @@ Route::get('/nonoman/manajemen', [StaffController::class, 'manajemen'])->name('s
 Route::get('/nonoman/karyawan', [StaffController::class, 'karyawan'])->name('staff.karyawan');
 
 Route::get('/daftar', [RegistrationController::class, 'create'])->name('registration.create');
-Route::post('/daftar', [RegistrationController::class, 'store'])->name('registration.store');
+Route::post('/daftar', [RegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('registration.store');
 
 Route::get('/lang/{locale}', function (Request $request, string $locale): RedirectResponse {
     $request->session()->put('locale', $locale);

@@ -2,52 +2,110 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnlyResource;
 use App\Filament\Resources\GalleryResource\Pages;
-use App\Filament\Resources\GalleryResource\RelationManagers;
 use App\Models\Gallery;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class GalleryResource extends Resource
 {
+    use AdminOnlyResource;
+
     protected static ?string $model = Gallery::class;
 
-    public static function canViewAny(): bool
-    {
-        return auth()->user()->role === 'admin';
-    }
+    protected static ?string $navigationIcon = 'heroicon-o-photo';
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationGroup = 'Tampilan Website';
+    protected static ?string $navigationGroup = 'Konten & Publikasi';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $navigationLabel = 'Galeri';
+
+    protected static ?string $modelLabel = 'Galeri';
+
+    protected static ?string $pluralModelLabel = 'Galeri Kegiatan';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('title')
-                    ->label('Title (ID)')
-                    ->required(),
-                Forms\Components\TextInput::make('title_en')
-                    ->label('Title (EN)'),
-                Forms\Components\Select::make('type')
-                    ->options([
-                        'photo' => 'Foto',
-                        'video' => 'Video',
-                    ])
-                    ->default('photo')
-                    ->required(),
-                Forms\Components\FileUpload::make('image')
-                    ->image(),
-                Forms\Components\TextInput::make('youtube_url'),
-                Forms\Components\TextInput::make('sort_order')
-                    ->required()
-                    ->numeric()
-                    ->default(0),
+                Forms\Components\Grid::make([
+                    'default' => 1,
+                    'lg' => 3,
+                ])->schema([
+                    Forms\Components\Section::make('Detail Galeri')
+                        ->description('Unggah dokumentasi foto atau tautan video YouTube kegiatan sanggar.')
+                        ->icon('heroicon-o-photo')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 2,
+                        ])
+                        ->columns(2)
+                        ->schema([
+                            Forms\Components\TextInput::make('title')
+                                ->label('Judul (ID)')
+                                ->required()
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('title_en')
+                                ->label('Judul (EN)')
+                                ->maxLength(255),
+                            Forms\Components\ToggleButtons::make('type')
+                                ->label('Tipe Media')
+                                ->options([
+                                    'photo' => 'Foto',
+                                    'video' => 'Video YouTube',
+                                ])
+                                ->icons([
+                                    'photo' => 'heroicon-m-photo',
+                                    'video' => 'heroicon-m-play-circle',
+                                ])
+                                ->colors([
+                                    'photo' => 'primary',
+                                    'video' => 'danger',
+                                ])
+                                ->inline()
+                                ->default('photo')
+                                ->live()
+                                ->required()
+                                ->columnSpanFull(),
+                            Forms\Components\FileUpload::make('image')
+                                ->label('File Foto')
+                                ->image()
+                                ->directory('galleries')
+                                ->imagePreviewHeight('240')
+                                ->openable()
+                                ->downloadable()
+                                ->maxSize(5120)
+                                ->visible(fn (Forms\Get $get): bool => ($get('type') ?? 'photo') === 'photo')
+                                ->columnSpanFull(),
+                            Forms\Components\TextInput::make('youtube_url')
+                                ->label('Tautan YouTube')
+                                ->placeholder('https://www.youtube.com/watch?v=...')
+                                ->url()
+                                ->maxLength(255)
+                                ->visible(fn (Forms\Get $get): bool => $get('type') === 'video')
+                                ->columnSpanFull(),
+                        ]),
+
+                    Forms\Components\Section::make('Pengaturan Tampil')
+                        ->icon('heroicon-o-adjustments-horizontal')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 1,
+                        ])
+                        ->schema([
+                            Forms\Components\TextInput::make('sort_order')
+                                ->label('Urutan Tampil')
+                                ->helperText('Angka lebih kecil tampil lebih dahulu.')
+                                ->required()
+                                ->numeric()
+                                ->default(0),
+                        ]),
+                ]),
             ]);
     }
 
@@ -55,27 +113,42 @@ class GalleryResource extends Resource
     {
         return $table
             ->columns([
+                Tables\Columns\ImageColumn::make('image')
+                    ->label('Pratinjau')
+                    ->square(),
                 Tables\Columns\TextColumn::make('title')
+                    ->label('Judul')
+                    ->weight('semibold')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('type')
-                    ->searchable(),
-                Tables\Columns\ImageColumn::make('image'),
-                Tables\Columns\TextColumn::make('youtube_url')
+                    ->label('Tipe')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => $state === 'video' ? 'Video' : 'Foto')
+                    ->color(fn (string $state): string => $state === 'video' ? 'danger' : 'primary')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('sort_order')
+                    ->label('Urutan')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Dibuat')
+                    ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Diperbarui')
+                    ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('sort_order', 'asc')
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('type')
+                    ->label('Tipe Media')
+                    ->options([
+                        'photo' => 'Foto',
+                        'video' => 'Video',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

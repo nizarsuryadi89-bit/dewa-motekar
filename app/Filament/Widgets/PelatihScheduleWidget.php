@@ -6,15 +6,18 @@ use App\Models\Schedule;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
-use Illuminate\Database\Eloquent\Builder;
 
 class PelatihScheduleWidget extends BaseWidget
 {
-    protected int | string | array $columnSpan = 'full';
+    protected static ?int $sort = 3;
+
+    protected static bool $isLazy = false;
+
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
-        return auth()->user()->role === 'pelatih';
+        return auth()->user()?->isPelatih() ?? false;
     }
 
     public function table(Table $table): Table
@@ -51,7 +54,11 @@ class PelatihScheduleWidget extends BaseWidget
                 Tables\Columns\TextColumn::make('activity')
                     ->label('Kegiatan / Kelas'),
                 Tables\Columns\TextColumn::make('location')
-                    ->label('Lokasi'),
-            ]);
+                    ->label('Lokasi')
+                    ->placeholder('-'),
+            ])
+            ->emptyStateHeading('Belum ada jadwal mengajar')
+            ->emptyStateDescription('Jadwal latihan yang ditugaskan kepada Anda akan tampil di sini.')
+            ->emptyStateIcon('heroicon-o-calendar-days');
     }
 }

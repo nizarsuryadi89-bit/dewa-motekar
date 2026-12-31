@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Setting;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,9 +22,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\View::composer('*', function ($view) {
-            $setting = \App\Models\Setting::first();
-            $view->with('setting', $setting);
+        View::composer(['layouts.frontend', 'home', 'profile', 'costumes'], function ($view): void {
+            $request = request();
+
+            if (! $request->attributes->has('_site_setting')) {
+                $setting = null;
+
+                try {
+                    if (Schema::hasTable('settings')) {
+                        $setting = Setting::first();
+                    }
+                } catch (\Throwable) {
+                    $setting = null;
+                }
+
+                $request->attributes->set('_site_setting', $setting);
+            }
+
+            $view->with('setting', $request->attributes->get('_site_setting'));
         });
     }
 }

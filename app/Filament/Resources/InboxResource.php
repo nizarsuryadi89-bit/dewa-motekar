@@ -2,28 +2,44 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnlyResource;
 use App\Filament\Resources\InboxResource\Pages;
-use App\Filament\Resources\InboxResource\RelationManagers;
 use App\Models\Inbox;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class InboxResource extends Resource
 {
+    use AdminOnlyResource;
+
     protected static ?string $model = Inbox::class;
 
-    public static function canViewAny(): bool
+    protected static ?string $navigationIcon = 'heroicon-o-inbox';
+
+    protected static ?string $navigationGroup = 'Komunikasi & Sistem';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Pesan Masuk';
+
+    protected static ?string $modelLabel = 'Pesan Masuk';
+
+    protected static ?string $pluralModelLabel = 'Pesan Masuk';
+
+    public static function getNavigationBadge(): ?string
     {
-        return auth()->user()->role === 'admin';
+        $unread = static::getModel()::where('is_read', false)->count();
+
+        return $unread > 0 ? (string) $unread : null;
     }
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
-    protected static ?string $navigationGroup = 'Pendaftaran & Pesan';
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
 
     public static function canCreate(): bool
     {
@@ -34,19 +50,60 @@ class InboxResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('name')
-                    ->required(),
-                Forms\Components\TextInput::make('email')
-                    ->email(),
-                Forms\Components\TextInput::make('phone')
-                    ->tel(),
-                Forms\Components\TextInput::make('subject')
-                    ->required(),
-                Forms\Components\Textarea::make('message')
-                    ->required()
-                    ->columnSpanFull(),
-                Forms\Components\Toggle::make('is_read')
-                    ->required(),
+                Forms\Components\Grid::make([
+                    'default' => 1,
+                    'lg' => 3,
+                ])->schema([
+                    Forms\Components\Section::make('Detail Pesan Masuk')
+                        ->description('Pesan yang dikirim pengunjung melalui formulir kontak website.')
+                        ->icon('heroicon-o-inbox')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 2,
+                        ])
+                        ->columns(2)
+                        ->schema([
+                            Forms\Components\TextInput::make('name')
+                                ->label('Nama Pengirim')
+                                ->prefixIcon('heroicon-m-user')
+                                ->disabled(),
+                            Forms\Components\TextInput::make('email')
+                                ->label('Email')
+                                ->prefixIcon('heroicon-m-envelope')
+                                ->placeholder('-')
+                                ->email()
+                                ->disabled(),
+                            Forms\Components\TextInput::make('phone')
+                                ->label('Nomor Telepon / WA')
+                                ->prefixIcon('heroicon-m-phone')
+                                ->placeholder('-')
+                                ->tel()
+                                ->disabled(),
+                            Forms\Components\TextInput::make('subject')
+                                ->label('Subjek')
+                                ->disabled(),
+                            Forms\Components\Textarea::make('message')
+                                ->label('Isi Pesan')
+                                ->rows(5)
+                                ->disabled()
+                                ->columnSpanFull(),
+                        ]),
+
+                    Forms\Components\Section::make('Status Pesan')
+                        ->icon('heroicon-o-check-circle')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 1,
+                        ])
+                        ->schema([
+                            Forms\Components\Toggle::make('is_read')
+                                ->label('Tandai Sudah Dibaca')
+                                ->required(),
+                            Forms\Components\Placeholder::make('received_at')
+                                ->label('Waktu Diterima')
+                                ->content(fn (?Inbox $record): string => $record?->created_at?->locale('id')->translatedFormat('d F Y, H:i') ?? '-'),
+                        ]),
+                ]),
             ]);
     }
 
@@ -55,26 +112,38 @@ class InboxResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('email')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('phone')
+                    ->label('Pengirim')
+                    ->weight('semibold')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('subject')
+                    ->label('Subjek')
+                    ->limit(36)
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('email')
+                    ->label('Email')
+                    ->placeholder('-')
+                    ->searchable(),
+                Tables\Columns\TextColumn::make('phone')
+                    ->label('Telepon')
+                    ->placeholder('-')
                     ->searchable(),
                 Tables\Columns\IconColumn::make('is_read')
+                    ->label('Dibaca')
                     ->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Diterima')
+                    ->dateTime('d M Y, H:i')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Diperbarui')
+                    ->dateTime('d M Y')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
-                //
+                Tables\Filters\TernaryFilter::make('is_read')
+                    ->label('Sudah Dibaca'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

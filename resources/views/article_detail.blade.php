@@ -42,7 +42,7 @@
             <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-8 leading-tight">{{ $article->getTranslation('title') }}</h1>
             
             <div class="prose prose-lg prose-blue dark:prose-invert max-w-none">
-                {!! $article->getTranslation('content') !!}
+                {!! str($article->getTranslation('content') ?? '')->sanitizeHtml() !!}
             </div>
         </div>
     </article>

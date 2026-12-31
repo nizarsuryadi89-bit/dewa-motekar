@@ -13,7 +13,17 @@
 
 <div class="bg-gray-50 dark:bg-gray-900 py-12 min-h-screen transition-colors duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+        @if(! empty($search))
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-800 px-5 py-3.5 border border-gray-100 dark:border-gray-700 shadow-sm">
+            <p class="text-sm text-gray-600 dark:text-gray-300">
+                {{ __('Hasil pencarian untuk') }}: <span class="font-semibold text-gray-900 dark:text-white">&ldquo;{{ $search }}&rdquo;</span>
+            </p>
+            <a href="{{ route('programs.index') }}" class="text-xs font-semibold text-upi-red dark:text-gold-light hover:underline">
+                {{ __('Reset pencarian') }}
+            </a>
+        </div>
+        @endif
+
         @if($programs->count() > 0)
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @foreach($programs as $program)
@@ -31,7 +41,7 @@
                 <div class="p-6 flex flex-col flex-grow">
                     <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">{{ $program->getTranslation('title') }}</h3>
                     <div class="prose prose-sm dark:prose-invert text-gray-600 dark:text-gray-400 line-clamp-4">
-                        {!! $program->getTranslation('description') !!}
+                        {!! str($program->getTranslation('description') ?? '')->sanitizeHtml() !!}
                     </div>
                 </div>
             </div>

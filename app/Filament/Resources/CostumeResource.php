@@ -2,85 +2,118 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnlyResource;
 use App\Filament\Resources\CostumeResource\Pages;
-use App\Filament\Resources\CostumeResource\RelationManagers;
 use App\Models\Costume;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Str;
 
 class CostumeResource extends Resource
 {
+    use AdminOnlyResource;
+
     protected static ?string $model = Costume::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-shopping-bag';
+
     protected static ?string $navigationLabel = 'Sewa Kostum';
-    protected static ?string $navigationGroup = 'Layanan';
-    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationGroup = 'Layanan & Program';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $modelLabel = 'Kostum';
+
+    protected static ?string $pluralModelLabel = 'Sewa Kostum';
 
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Informasi Kostum')
-                    ->schema([
-                        Forms\Components\Grid::make(2)->schema([
+                Forms\Components\Grid::make([
+                    'default' => 1,
+                    'lg' => 3,
+                ])->schema([
+                    Forms\Components\Section::make('Informasi Kostum')
+                        ->description('Nama, slug, dan deskripsi koleksi kostum tradisional maupun modern.')
+                        ->icon('heroicon-o-shopping-bag')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 2,
+                        ])
+                        ->columns(2)
+                        ->schema([
                             Forms\Components\TextInput::make('name')
                                 ->label('Nama Kostum (ID)')
                                 ->required()
+                                ->maxLength(255)
                                 ->live(onBlur: true)
-                                ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => $operation === 'create' ? $set('slug', \Illuminate\Support\Str::slug($state)) : null),
+                                ->afterStateUpdated(fn (string $operation, $state, Forms\Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null),
                             Forms\Components\TextInput::make('name_en')
-                                ->label('Nama Kostum (EN)'),
-                        ]),
-                        Forms\Components\TextInput::make('slug')
-                            ->required()
-                            ->unique(ignoreRecord: true),
-                        
-                        Forms\Components\Grid::make(2)->schema([
+                                ->label('Nama Kostum (EN)')
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('slug')
+                                ->label('Slug URL')
+                                ->required()
+                                ->maxLength(255)
+                                ->unique(ignoreRecord: true)
+                                ->columnSpanFull(),
                             Forms\Components\RichEditor::make('description')
                                 ->label('Deskripsi (ID)')
-                                ->columnSpan(1),
+                                ->columnSpanFull(),
                             Forms\Components\RichEditor::make('description_en')
                                 ->label('Deskripsi (EN)')
-                                ->columnSpan(1),
+                                ->columnSpanFull(),
                         ]),
-                    ]),
-                
-                Forms\Components\Section::make('Detail Penyewaan')
-                    ->schema([
-                        Forms\Components\Grid::make(3)->schema([
-                            Forms\Components\TextInput::make('price')
-                                ->label('Harga Sewa (Rp)')
-                                ->required()
-                                ->numeric()
-                                ->default(0)
-                                ->prefix('Rp'),
-                            Forms\Components\TextInput::make('size')
-                                ->label('Ukuran (S/M/L/XL/All Size)')
-                                ->placeholder('Contoh: All Size'),
-                            Forms\Components\TextInput::make('stock')
-                                ->label('Stok')
-                                ->required()
-                                ->numeric()
-                                ->default(1),
+
+                    Forms\Components\Group::make()
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 1,
+                        ])
+                        ->schema([
+                            Forms\Components\Section::make('Detail Penyewaan')
+                                ->icon('heroicon-o-tag')
+                                ->schema([
+                                    Forms\Components\TextInput::make('price')
+                                        ->label('Harga Sewa / Hari (Rp)')
+                                        ->required()
+                                        ->numeric()
+                                        ->default(0)
+                                        ->prefix('Rp'),
+                                    Forms\Components\Grid::make(2)->schema([
+                                        Forms\Components\TextInput::make('size')
+                                            ->label('Ukuran')
+                                            ->placeholder('All Size'),
+                                        Forms\Components\TextInput::make('stock')
+                                            ->label('Stok')
+                                            ->required()
+                                            ->numeric()
+                                            ->default(1),
+                                    ]),
+                                    Forms\Components\Toggle::make('is_available')
+                                        ->label('Tersedia untuk Disewa')
+                                        ->default(true)
+                                        ->required(),
+                                ]),
+                            Forms\Components\Section::make('Foto Kostum')
+                                ->icon('heroicon-o-photo')
+                                ->schema([
+                                    Forms\Components\FileUpload::make('image')
+                                        ->label('Foto Kostum')
+                                        ->image()
+                                        ->directory('costumes')
+                                        ->imagePreviewHeight('200')
+                                        ->openable()
+                                        ->downloadable()
+                                        ->maxSize(5120),
+                                ]),
                         ]),
-                        
-                        Forms\Components\FileUpload::make('image')
-                            ->label('Foto Kostum')
-                            ->image()
-                            ->directory('costumes')
-                            ->columnSpanFull(),
-                            
-                        Forms\Components\Toggle::make('is_available')
-                            ->label('Tersedia untuk Disewa')
-                            ->default(true)
-                            ->required(),
-                    ])
+                ]),
             ]);
     }
 
@@ -111,7 +144,8 @@ class CostumeResource extends Resource
                     ->boolean(),
             ])
             ->filters([
-                //
+                Tables\Filters\TernaryFilter::make('is_available')
+                    ->label('Tersedia untuk Disewa'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

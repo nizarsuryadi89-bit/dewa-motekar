@@ -11,24 +11,60 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Eloquent\Model;
 
 class AttendanceResource extends Resource
 {
     protected static ?string $model = Attendance::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-check';
-    protected static ?string $navigationGroup = 'Operasional';
+
+    protected static ?string $navigationGroup = 'Operasional Sanggar';
+
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $navigationLabel = 'Absensi Latihan';
+
     protected static ?string $modelLabel = 'Absensi';
-    protected static ?string $pluralModelLabel = 'Absensi';
+
+    protected static ?string $pluralModelLabel = 'Absensi Latihan';
+
+    public static function canViewAny(): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || (auth()->user()?->isPelatih() ?? false);
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
 
     public static function getEloquentQuery(): Builder
     {
-        // If pelatih, only show their own attendances
-        if (auth()->user()->role === 'pelatih') {
+        if (auth()->user()?->isPelatih()) {
             return parent::getEloquentQuery()->where('user_id', auth()->id());
         }
+
         return parent::getEloquentQuery();
     }
 
@@ -36,16 +72,24 @@ class AttendanceResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\DatePicker::make('date')
-                    ->label('Tanggal Latihan')
-                    ->default(now())
-                    ->required(),
-                Forms\Components\Select::make('division_id')
-                    ->label('Divisi / Kelas')
-                    ->relationship('division', 'name')
-                    ->required(),
-                Forms\Components\Hidden::make('user_id')
-                    ->default(auth()->id()),
+                Forms\Components\Section::make('Detail Sesi Absensi')
+                    ->description('Pilih tanggal latihan dan divisi untuk mencatat kehadiran anggota.')
+                    ->icon('heroicon-o-clipboard-document-check')
+                    ->columns(2)
+                    ->schema([
+                        Forms\Components\DatePicker::make('date')
+                            ->label('Tanggal Latihan')
+                            ->displayFormat('d F Y')
+                            ->native(false)
+                            ->default(now())
+                            ->required(),
+                        Forms\Components\Select::make('division_id')
+                            ->label('Divisi / Kelas')
+                            ->relationship('division', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
+                    ]),
             ]);
     }
 
@@ -64,8 +108,11 @@ class AttendanceResource extends Resource
                     ->label('Pelatih')
                     ->searchable(),
             ])
+            ->defaultSort('date', 'desc')
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('division_id')
+                    ->label('Divisi')
+                    ->relationship('division', 'name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

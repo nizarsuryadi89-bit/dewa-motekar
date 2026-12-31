@@ -27,7 +27,7 @@ class RegistrationController extends Controller
             'class_name' => 'required|string|max:255',
             'birth_place' => 'required|string|max:255',
             'birth_date' => 'required|date',
-            'payment_proof' => 'required|file|image|max:5120', // Maksimal 5MB, format gambar
+            'payment_proof' => 'required|file|image|mimes:jpeg,png,jpg,webp|max:5120', // Maksimal 5MB, format gambar
         ], [], [
             'name' => __('messages.full_name'),
             'email' => __('messages.email'),

@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Attendance extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'date',
+        'division_id',
+        'user_id',
+    ];
 
     public function division()
     {

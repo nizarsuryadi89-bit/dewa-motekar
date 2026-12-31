@@ -31,7 +31,7 @@
                 <div class="p-6 flex flex-col flex-grow">
                     <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ $service->getTranslation('name') }}</h3>
                     <div class="prose prose-sm dark:prose-invert text-gray-600 dark:text-gray-400 line-clamp-4 mb-4">
-                        {!! $service->getTranslation('description') !!}
+                        {!! str($service->getTranslation('description') ?? '')->sanitizeHtml() !!}
                     </div>
                     
                     <div class="mt-auto">

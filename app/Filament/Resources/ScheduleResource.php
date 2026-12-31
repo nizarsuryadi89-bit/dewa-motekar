@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class ScheduleResource extends Resource
 {
@@ -17,27 +18,37 @@ class ScheduleResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return true;
+        return (auth()->user()?->isAdmin() ?? false) || (auth()->user()?->isPelatih() ?? false);
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return (auth()->user()?->isAdmin() ?? false) || $record->user_id === auth()->id();
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()->role === 'admin';
+        return auth()->user()?->isAdmin() ?? false;
     }
 
-    public static function canEdit($record): bool
+    public static function canEdit(Model $record): bool
     {
-        return auth()->user()->role === 'admin';
+        return auth()->user()?->isAdmin() ?? false;
     }
 
-    public static function canDelete($record): bool
+    public static function canDelete(Model $record): bool
     {
-        return auth()->user()->role === 'admin';
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
     }
 
     public static function getEloquentQuery(): Builder
     {
-        if (auth()->user()->role === 'pelatih') {
+        if (auth()->user()?->isPelatih()) {
             return parent::getEloquentQuery()->where('user_id', auth()->id());
         }
 
@@ -46,7 +57,11 @@ class ScheduleResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $navigationGroup = 'Data Master';
+    protected static ?string $navigationGroup = 'Operasional Sanggar';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Jadwal Latihan';
 
     protected static ?string $modelLabel = 'Jadwal Latihan';
 
@@ -56,42 +71,76 @@ class ScheduleResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Select::make('day')
-                    ->label('Hari')
-                    ->options([
-                        'Senin' => 'Senin',
-                        'Selasa' => 'Selasa',
-                        'Rabu' => 'Rabu',
-                        'Kamis' => 'Kamis',
-                        'Jumat' => 'Jumat',
-                        'Sabtu' => 'Sabtu',
-                        'Minggu' => 'Minggu',
-                    ])
-                    ->required(),
-                Forms\Components\TimePicker::make('start_time')
-                    ->label('Jam Mulai')
-                    ->required(),
-                Forms\Components\TimePicker::make('end_time')
-                    ->label('Jam Selesai')
-                    ->required(),
-                Forms\Components\TextInput::make('activity')
-                    ->label('Kegiatan / Kelas')
-                    ->required(),
-                Forms\Components\TextInput::make('activity_en')
-                    ->label('Kegiatan / Kelas (EN)')
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('location')
-                    ->label('Lokasi Latihan'),
-                Forms\Components\TextInput::make('location_en')
-                    ->label('Lokasi Latihan (EN)')
-                    ->maxLength(255),
-                Forms\Components\Select::make('user_id')
-                    ->label('Pelatih')
-                    ->relationship('user', 'name', fn ($query) => $query->where('role', 'pelatih'))
-                    ->nullable(),
-                Forms\Components\Toggle::make('is_active')
-                    ->label('Aktif')
-                    ->default(true),
+                Forms\Components\Grid::make([
+                    'default' => 1,
+                    'lg' => 3,
+                ])->schema([
+                    Forms\Components\Section::make('Detail Jadwal Latihan')
+                        ->description('Atur hari, jam latihan, nama kegiatan, dan lokasi pelaksanaan.')
+                        ->icon('heroicon-o-calendar-days')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 2,
+                        ])
+                        ->columns(2)
+                        ->schema([
+                            Forms\Components\Select::make('day')
+                                ->label('Hari')
+                                ->options([
+                                    'Senin' => 'Senin',
+                                    'Selasa' => 'Selasa',
+                                    'Rabu' => 'Rabu',
+                                    'Kamis' => 'Kamis',
+                                    'Jumat' => 'Jumat',
+                                    'Sabtu' => 'Sabtu',
+                                    'Minggu' => 'Minggu',
+                                ])
+                                ->native(false)
+                                ->required()
+                                ->columnSpanFull(),
+                            Forms\Components\TimePicker::make('start_time')
+                                ->label('Jam Mulai')
+                                ->seconds(false)
+                                ->required(),
+                            Forms\Components\TimePicker::make('end_time')
+                                ->label('Jam Selesai')
+                                ->seconds(false)
+                                ->required(),
+                            Forms\Components\TextInput::make('activity')
+                                ->label('Kegiatan / Kelas (ID)')
+                                ->required()
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('activity_en')
+                                ->label('Kegiatan / Kelas (EN)')
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('location')
+                                ->label('Lokasi Latihan (ID)')
+                                ->maxLength(255),
+                            Forms\Components\TextInput::make('location_en')
+                                ->label('Lokasi Latihan (EN)')
+                                ->maxLength(255),
+                        ]),
+
+                    Forms\Components\Section::make('Penugasan & Status')
+                        ->description('Tentukan pelatih pengampu dan visibilitas jadwal.')
+                        ->icon('heroicon-o-user-circle')
+                        ->columnSpan([
+                            'default' => 1,
+                            'lg' => 1,
+                        ])
+                        ->schema([
+                            Forms\Components\Select::make('user_id')
+                                ->label('Pelatih Pengampu')
+                                ->relationship('user', 'name', fn ($query) => $query->where('role', 'pelatih'))
+                                ->searchable()
+                                ->preload()
+                                ->nullable(),
+                            Forms\Components\Toggle::make('is_active')
+                                ->label('Jadwal Aktif')
+                                ->helperText('Nonaktifkan jika kelas sedang libur sementara.')
+                                ->default(true),
+                        ]),
+                ]),
             ]);
     }
 
@@ -125,7 +174,19 @@ class ScheduleResource extends Resource
                     ->boolean(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('day')
+                    ->label('Hari')
+                    ->options([
+                        'Senin' => 'Senin',
+                        'Selasa' => 'Selasa',
+                        'Rabu' => 'Rabu',
+                        'Kamis' => 'Kamis',
+                        'Jumat' => 'Jumat',
+                        'Sabtu' => 'Sabtu',
+                        'Minggu' => 'Minggu',
+                    ]),
+                Tables\Filters\TernaryFilter::make('is_active')
+                    ->label('Status Aktif'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

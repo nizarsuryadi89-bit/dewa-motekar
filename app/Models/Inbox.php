@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Inbox extends Model
 {
-    protected $guarded = [];
-    //
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'subject',
+        'message',
+        'is_read',
+    ];
 }

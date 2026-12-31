@@ -9,6 +9,14 @@ class Service extends Model
 {
     use Translatable;
 
-    protected $guarded = [];
-    //
+    protected $fillable = [
+        'name',
+        'name_en',
+        'slug',
+        'description',
+        'description_en',
+        'price',
+        'image',
+        'is_available',
+    ];
 }

@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
-use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $category = $request->query('category');
         $services = Service::where('is_available', true)->get();
 
-        return view('services', compact('services', 'category'));
+        return view('services', compact('services'));
     }
 
     public function bintangTamu()
