@@ -53,6 +53,7 @@ test('llms txt is served and well-formed markdown', function (): void {
 test('mcp server card is published at well-known endpoint', function (): void {
     $response = $this->get('/.well-known/mcp/server-card.json')
         ->assertSuccessful()
+        ->assertHeader('Access-Control-Allow-Origin', '*')
         ->assertJsonStructure([
             'name',
             'version',
@@ -62,7 +63,8 @@ test('mcp server card is published at well-known endpoint', function (): void {
             'transport' => ['type', 'endpoint'],
         ]);
 
-    expect($response->json('name'))->toBe('dewa-motekar');
+    expect($response->json('name'))->toBe('dewa-motekar')
+        ->and(file_get_contents(base_path('.htaccess')))->toContain('!^/\.well-known(/|$)');
 });
 
 test('mcp json-rpc endpoint handles initialize and tools list', function (): void {

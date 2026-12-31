@@ -151,6 +151,9 @@ class AgentReadinessController extends Controller
                     'mimeType' => 'application/xml',
                 ],
             ],
+        ], 200, [
+            'Access-Control-Allow-Origin' => '*',
+            'Cache-Control' => 'public, max-age=3600',
         ]);
     }
 

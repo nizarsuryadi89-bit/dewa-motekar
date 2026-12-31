@@ -12,7 +12,8 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Block direct access to dotfiles, sensitive files, and internal Laravel directories
+    # Block direct access to dotfiles (except .well-known), sensitive files, and internal Laravel directories
+    RewriteCond %{REQUEST_URI} !^/\.well-known(/|$)
     RewriteRule ^\. - [F,L]
     RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|tests|vendor)(/|$) - [F,L]
     RewriteRule ^storage/(app|framework|logs)(/|$) - [F,L]
