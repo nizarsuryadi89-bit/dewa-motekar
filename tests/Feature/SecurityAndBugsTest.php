@@ -32,6 +32,7 @@ use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Staff;
 use App\Models\User;
+use Database\Seeders\DemoSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -396,4 +397,23 @@ test('public storage fallback route serves valid files and blocks path traversal
 
     $this->get('/storage/../.env')->assertNotFound();
     $this->get('/storage/missing-file.jpg')->assertNotFound();
+});
+
+test('demo seeder populates all modules idempotently for owner demo', function (): void {
+    $this->seed(DemoSeeder::class);
+    $this->seed(DemoSeeder::class);
+
+    expect(Division::count())->toBeGreaterThanOrEqual(6)
+        ->and(Program::count())->toBeGreaterThanOrEqual(6)
+        ->and(Service::count())->toBeGreaterThanOrEqual(6)
+        ->and(Costume::count())->toBeGreaterThanOrEqual(8)
+        ->and(Article::where('is_published', true)->count())->toBeGreaterThanOrEqual(5)
+        ->and(Event::where('event_date', '>=', now()->toDateString())->count())->toBeGreaterThanOrEqual(5)
+        ->and(Schedule::count())->toBeGreaterThanOrEqual(7)
+        ->and(Staff::count())->toBeGreaterThanOrEqual(12)
+        ->and(MemberRegistration::count())->toBeGreaterThanOrEqual(12)
+        ->and(Achievement::count())->toBeGreaterThanOrEqual(6)
+        ->and(Gallery::count())->toBeGreaterThanOrEqual(6)
+        ->and(Attendance::count())->toBeGreaterThanOrEqual(5)
+        ->and(Inbox::count())->toBeGreaterThanOrEqual(5);
 });
