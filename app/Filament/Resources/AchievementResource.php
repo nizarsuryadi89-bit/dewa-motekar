@@ -137,11 +137,17 @@ class AchievementResource extends Resource
                                         ->default('Sanggar')
                                         ->live()
                                         ->required(),
-                                    Forms\Components\Select::make('member_registration_id')
-                                        ->relationship('student', 'name', fn ($query) => $query->where('status', 'Diterima'))
-                                        ->label('Nama Siswa')
-                                        ->searchable()
-                                        ->preload()
+                                    Forms\Components\Select::make('staff_id')
+                                        ->relationship(
+                                            'nonoman',
+                                            'name',
+                                            fn (Builder $query) => $query->where('category', 'sanggar')->orderBy('name'),
+                                        )
+                                        ->getOptionLabelFromRecordUsing(fn (\App\Models\Staff $record): string => $record->class_name
+                                            ? "{$record->name} ({$record->class_name})"
+                                            : $record->name)
+                                        ->label('Nama Siswa (Nonoman)')
+                                        ->searchable(['name', 'class_name', 'school'])
                                         ->visible(fn (Forms\Get $get) => $get('type') === 'Siswa')
                                         ->required(fn (Forms\Get $get) => $get('type') === 'Siswa'),
                                 ]),
@@ -151,6 +157,7 @@ class AchievementResource extends Resource
                                     Forms\Components\FileUpload::make('image')
                                         ->label('Foto / Piala / Sertifikat')
                                         ->image()
+                                        ->disk('public')
                                         ->directory('achievements')
                                         ->imagePreviewHeight('200')
                                         ->openable()
@@ -168,6 +175,7 @@ class AchievementResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('image')
                     ->label('Foto')
+                    ->disk('public')
                     ->square(),
                 Tables\Columns\TextColumn::make('type')
                     ->label('Kategori')
@@ -181,8 +189,9 @@ class AchievementResource extends Resource
                     ->label('Judul Prestasi')
                     ->weight('semibold')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('student.name')
+                Tables\Columns\TextColumn::make('nonoman.name')
                     ->label('Nama Siswa')
+                    ->state(fn (Achievement $record): ?string => $record->nonoman?->name ?? $record->student?->name)
                     ->placeholder('-')
                     ->searchable()
                     ->toggleable(),
