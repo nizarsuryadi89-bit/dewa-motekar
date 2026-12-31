@@ -367,7 +367,7 @@
                                                 x-transition:leave="transition ease-in duration-100"
                                                 x-transition:leave-start="opacity-100 translate-x-0 scale-100"
                                                 x-transition:leave-end="opacity-0 translate-x-1 scale-95"
-                                                class="absolute top-0 left-full pl-2 z-50" style="min-width: 18rem;">
+                                                class="absolute z-50" style="top: -0.5rem; left: 100%; padding-left: 0.5rem; min-width: 18rem;">
                                                 <div class="bg-white dark:bg-[#1f151b] rounded-2xl shadow-2xl border border-gold/20 py-2">
                                                     <a href="{{ route('services.upacara-adat') }}"
                                                         class="block px-4 py-2.5 text-sm font-medium whitespace-nowrap text-stone-700 dark:text-stone-200 hover:bg-ivory dark:hover:bg-white/5 hover:text-upi-red dark:hover:text-gold-light transition">{{ __('Upacara Adat') }}</a>
