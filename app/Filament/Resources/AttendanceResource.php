@@ -101,17 +101,22 @@ class AttendanceResource extends Resource
                             ->options(self::NONOMAN_CATEGORIES)
                             ->searchable()
                             ->required(),
-                        Forms\Components\Select::make('employee_id')
-                            ->label('Pelatih')
-                            ->placeholder('Pilih pelatih...')
+                        Forms\Components\Select::make('coaches')
+                            ->label('Pelatih (Maks. 2)')
+                            ->placeholder('Pilih hingga 2 pelatih...')
                             ->relationship(
-                                'coach',
+                                'coaches',
                                 'name',
                                 fn (Builder $query) => $query->where('is_active', true)->where('role_type', 'pelatih')->orderBy('name'),
                             )
+                            ->multiple()
+                            ->maxItems(2)
                             ->searchable()
                             ->preload()
+                            ->live()
+                            ->afterStateUpdated(fn (?array $state, Forms\Set $set) => $set('employee_id', $state[0] ?? null))
                             ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
+                        Forms\Components\Hidden::make('employee_id'),
                     ]),
             ]);
     }
@@ -132,9 +137,18 @@ class AttendanceResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('coach_name')
                     ->label('Pelatih')
-                    ->state(fn (Attendance $record): string => $record->coach?->name ?? $record->user?->name ?? '-')
+                    ->state(function (Attendance $record): string {
+                        $names = $record->coaches->pluck('name');
+
+                        if ($names->isNotEmpty()) {
+                            return $names->implode(', ');
+                        }
+
+                        return $record->coach?->name ?? $record->user?->name ?? '-';
+                    })
                     ->searchable(query: function (Builder $query, string $search): void {
-                        $query->whereHas('coach', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                        $query->whereHas('coaches', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                            ->orWhereHas('coach', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
                             ->orWhereHas('user', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"));
                     }),
             ])
@@ -143,9 +157,9 @@ class AttendanceResource extends Resource
                 Tables\Filters\SelectFilter::make('class_name')
                     ->label('Kategori Nonoman')
                     ->options(self::NONOMAN_CATEGORIES),
-                Tables\Filters\SelectFilter::make('employee_id')
+                Tables\Filters\SelectFilter::make('coaches')
                     ->label('Pelatih')
-                    ->relationship('coach', 'name'),
+                    ->relationship('coaches', 'name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -157,19 +171,26 @@ class AttendanceResource extends Resource
                         ->icon('heroicon-o-user-circle')
                         ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
                         ->form([
-                            Forms\Components\Select::make('employee_id')
-                                ->label('Pilih Pelatih')
+                            Forms\Components\Select::make('employee_ids')
+                                ->label('Pilih Pelatih (Maks. 2)')
                                 ->options(fn (): array => \App\Models\Employee::query()
                                     ->where('is_active', true)
                                     ->where('role_type', 'pelatih')
                                     ->orderBy('name')
                                     ->pluck('name', 'id')
                                     ->all())
+                                ->multiple()
+                                ->maxItems(2)
                                 ->searchable()
                                 ->required(),
                         ])
                         ->action(function (\Illuminate\Database\Eloquent\Collection $records, array $data): void {
-                            $records->each->update(['employee_id' => $data['employee_id']]);
+                            $ids = $data['employee_ids'] ?? [];
+                            $firstId = $ids[0] ?? null;
+                            $records->each(function (Attendance $record) use ($ids, $firstId): void {
+                                $record->update(['employee_id' => $firstId]);
+                                $record->coaches()->sync($ids);
+                            });
                         })
                         ->deselectRecordsAfterCompletion(),
                     Tables\Actions\DeleteBulkAction::make(),

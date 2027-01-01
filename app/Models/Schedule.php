@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Translatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Schedule extends Model
 {
@@ -31,5 +32,10 @@ class Schedule extends Model
     public function coach(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'employee_id');
+    }
+
+    public function coaches(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class, 'employee_schedule')->withTimestamps();
     }
 }

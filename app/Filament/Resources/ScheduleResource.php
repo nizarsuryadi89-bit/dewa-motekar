@@ -129,22 +129,26 @@ class ScheduleResource extends Resource
                             'lg' => 1,
                         ])
                         ->schema([
-                            Forms\Components\Select::make('employee_id')
-                                ->label('Pelatih Pengampu')
-                                ->placeholder('Pilih pelatih...')
+                            Forms\Components\Select::make('coaches')
+                                ->label('Pelatih Pengampu (Maks. 2)')
+                                ->placeholder('Pilih hingga 2 pelatih...')
                                 ->relationship(
-                                    'coach',
+                                    'coaches',
                                     'name',
                                     fn (Builder $query) => $query->where('is_active', true)->where('role_type', 'pelatih')->orderBy('name'),
                                 )
+                                ->multiple()
+                                ->maxItems(2)
                                 ->searchable()
                                 ->preload()
                                 ->live()
-                                ->afterStateUpdated(function ($state, Forms\Set $set): void {
-                                    $employee = $state ? \App\Models\Employee::find($state) : null;
+                                ->afterStateUpdated(function (?array $state, Forms\Set $set): void {
+                                    $firstId = $state[0] ?? null;
+                                    $employee = $firstId ? \App\Models\Employee::find($firstId) : null;
+                                    $set('employee_id', $firstId);
                                     $set('user_id', $employee?->user_id);
-                                })
-                                ->nullable(),
+                                }),
+                            Forms\Components\Hidden::make('employee_id'),
                             Forms\Components\Hidden::make('user_id'),
                             Forms\Components\Toggle::make('is_active')
                                 ->label('Jadwal Aktif')
@@ -176,9 +180,18 @@ class ScheduleResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('coach_name')
                     ->label('Pelatih')
-                    ->state(fn (Schedule $record): string => $record->coach?->name ?? $record->user?->name ?? '-')
+                    ->state(function (Schedule $record): string {
+                        $names = $record->coaches->pluck('name');
+
+                        if ($names->isNotEmpty()) {
+                            return $names->implode(', ');
+                        }
+
+                        return $record->coach?->name ?? $record->user?->name ?? '-';
+                    })
                     ->searchable(query: function (Builder $query, string $search): void {
-                        $query->whereHas('coach', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                        $query->whereHas('coaches', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                            ->orWhereHas('coach', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
                             ->orWhereHas('user', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"));
                     }),
                 Tables\Columns\TextColumn::make('location')
