@@ -84,25 +84,8 @@ class ScheduleResource extends Resource
                         ])
                         ->columns(2)
                         ->schema([
-                            Forms\Components\ToggleButtons::make('days')
-                                ->label('Hari Latihan (1 atau 2 hari/minggu)')
-                                ->options([
-                                    'Senin' => 'Senin',
-                                    'Selasa' => 'Selasa',
-                                    'Rabu' => 'Rabu',
-                                    'Kamis' => 'Kamis',
-                                    'Jumat' => 'Jumat',
-                                    'Sabtu' => 'Sabtu',
-                                    'Minggu' => 'Minggu',
-                                ])
-                                ->multiple()
-                                ->rules(['array', 'min:1', 'max:2'])
-                                ->inline()
-                                ->required()
-                                ->visibleOn('create')
-                                ->columnSpanFull(),
                             Forms\Components\Select::make('day')
-                                ->label('Hari')
+                                ->label('Hari ke-1')
                                 ->options([
                                     'Senin' => 'Senin',
                                     'Selasa' => 'Selasa',
@@ -114,16 +97,54 @@ class ScheduleResource extends Resource
                                 ])
                                 ->native(false)
                                 ->required()
-                                ->visibleOn('edit')
                                 ->columnSpanFull(),
                             Forms\Components\TimePicker::make('start_time')
-                                ->label('Jam Mulai')
+                                ->label('Jam Mulai (Hari ke-1)')
                                 ->seconds(false)
                                 ->required(),
                             Forms\Components\TimePicker::make('end_time')
-                                ->label('Jam Selesai')
+                                ->label('Jam Selesai (Hari ke-1)')
                                 ->seconds(false)
                                 ->required(),
+                            Forms\Components\Toggle::make('has_second_day')
+                                ->label('Latihan 2x Seminggu (Tambah Hari ke-2)')
+                                ->helperText('Aktifkan jika kelas ini berlatih di 2 hari berbeda dengan jam masing-masing.')
+                                ->live()
+                                ->dehydrated(false)
+                                ->columnSpanFull(),
+                            Forms\Components\Grid::make([
+                                'default' => 1,
+                                'md' => 3,
+                            ])
+                                ->visible(fn (Forms\Get $get): bool => (bool) $get('has_second_day'))
+                                ->columnSpanFull()
+                                ->schema([
+                                    Forms\Components\Select::make('second_day')
+                                        ->label('Hari ke-2')
+                                        ->options([
+                                            'Senin' => 'Senin',
+                                            'Selasa' => 'Selasa',
+                                            'Rabu' => 'Rabu',
+                                            'Kamis' => 'Kamis',
+                                            'Jumat' => 'Jumat',
+                                            'Sabtu' => 'Sabtu',
+                                            'Minggu' => 'Minggu',
+                                        ])
+                                        ->native(false)
+                                        ->different('day')
+                                        ->required(fn (Forms\Get $get): bool => (bool) $get('has_second_day'))
+                                        ->dehydrated(false),
+                                    Forms\Components\TimePicker::make('second_start_time')
+                                        ->label('Jam Mulai (Hari ke-2)')
+                                        ->seconds(false)
+                                        ->required(fn (Forms\Get $get): bool => (bool) $get('has_second_day'))
+                                        ->dehydrated(false),
+                                    Forms\Components\TimePicker::make('second_end_time')
+                                        ->label('Jam Selesai (Hari ke-2)')
+                                        ->seconds(false)
+                                        ->required(fn (Forms\Get $get): bool => (bool) $get('has_second_day'))
+                                        ->dehydrated(false),
+                                ]),
                             Forms\Components\TextInput::make('activity')
                                 ->label('Kegiatan / Kelas (ID)')
                                 ->required()

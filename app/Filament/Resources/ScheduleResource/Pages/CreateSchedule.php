@@ -11,22 +11,30 @@ class CreateSchedule extends CreateRecord
 {
     protected static string $resource = ScheduleResource::class;
 
-    /** @var array<int, Schedule> */
-    protected array $extraSchedules = [];
+    protected ?Schedule $secondSchedule = null;
 
     protected function handleRecordCreation(array $data): Model
     {
-        $days = array_values(array_unique((array) ($data['days'] ?? [])));
-        unset($data['days']);
+        $firstSchedule = static::getModel()::create($data);
 
-        if ($days === []) {
-            return static::getModel()::create($data);
-        }
+        $hasSecondDay = (bool) ($this->data['has_second_day'] ?? false);
+        $secondDay = $this->data['second_day'] ?? null;
+        $secondStart = $this->data['second_start_time'] ?? null;
+        $secondEnd = $this->data['second_end_time'] ?? null;
 
-        $firstSchedule = static::getModel()::create($data + ['day' => $days[0]]);
-
-        foreach (array_slice($days, 1) as $day) {
-            $this->extraSchedules[] = static::getModel()::create($data + ['day' => $day]);
+        if ($hasSecondDay && filled($secondDay) && filled($secondStart) && filled($secondEnd)) {
+            $this->secondSchedule = static::getModel()::create([
+                'day' => $secondDay,
+                'start_time' => $secondStart,
+                'end_time' => $secondEnd,
+                'activity' => $data['activity'],
+                'activity_en' => $data['activity_en'] ?? null,
+                'location' => $data['location'] ?? null,
+                'location_en' => $data['location_en'] ?? null,
+                'is_active' => $data['is_active'] ?? true,
+                'user_id' => $data['user_id'] ?? null,
+                'employee_id' => $data['employee_id'] ?? null,
+            ]);
         }
 
         return $firstSchedule;
@@ -34,18 +42,14 @@ class CreateSchedule extends CreateRecord
 
     protected function afterCreate(): void
     {
-        if ($this->extraSchedules === []) {
+        if ($this->secondSchedule === null) {
             return;
         }
 
         $coachIds = $this->record->coaches()->pluck('employees.id')->all();
 
-        if ($coachIds === []) {
-            return;
-        }
-
-        foreach ($this->extraSchedules as $schedule) {
-            $schedule->coaches()->sync($coachIds);
+        if ($coachIds !== []) {
+            $this->secondSchedule->coaches()->sync($coachIds);
         }
     }
 }
