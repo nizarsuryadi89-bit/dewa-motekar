@@ -96,8 +96,7 @@ class ScheduleResource extends Resource
                                     'Minggu' => 'Minggu',
                                 ])
                                 ->multiple()
-                                ->minItems(1)
-                                ->maxItems(2)
+                                ->rules(['array', 'min:1', 'max:2'])
                                 ->inline()
                                 ->required()
                                 ->visibleOn('create')
