@@ -129,12 +129,23 @@ class ScheduleResource extends Resource
                             'lg' => 1,
                         ])
                         ->schema([
-                            Forms\Components\Select::make('user_id')
+                            Forms\Components\Select::make('employee_id')
                                 ->label('Pelatih Pengampu')
-                                ->relationship('user', 'name', fn ($query) => $query->where('role', 'pelatih'))
+                                ->placeholder('Pilih pelatih...')
+                                ->relationship(
+                                    'coach',
+                                    'name',
+                                    fn (Builder $query) => $query->where('is_active', true)->where('role_type', 'pelatih')->orderBy('name'),
+                                )
                                 ->searchable()
                                 ->preload()
+                                ->live()
+                                ->afterStateUpdated(function ($state, Forms\Set $set): void {
+                                    $employee = $state ? \App\Models\Employee::find($state) : null;
+                                    $set('user_id', $employee?->user_id);
+                                })
                                 ->nullable(),
+                            Forms\Components\Hidden::make('user_id'),
                             Forms\Components\Toggle::make('is_active')
                                 ->label('Jadwal Aktif')
                                 ->helperText('Nonaktifkan jika kelas sedang libur sementara.')
@@ -163,9 +174,13 @@ class ScheduleResource extends Resource
                 Tables\Columns\TextColumn::make('activity')
                     ->label('Kegiatan')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('user.name')
+                Tables\Columns\TextColumn::make('coach_name')
                     ->label('Pelatih')
-                    ->searchable(),
+                    ->state(fn (Schedule $record): string => $record->coach?->name ?? $record->user?->name ?? '-')
+                    ->searchable(query: function (Builder $query, string $search): void {
+                        $query->whereHas('coach', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                            ->orWhereHas('user', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"));
+                    }),
                 Tables\Columns\TextColumn::make('location')
                     ->label('Lokasi')
                     ->searchable(),
