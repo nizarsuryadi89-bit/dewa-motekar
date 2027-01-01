@@ -84,6 +84,24 @@ class ScheduleResource extends Resource
                         ])
                         ->columns(2)
                         ->schema([
+                            Forms\Components\ToggleButtons::make('days')
+                                ->label('Hari Latihan (1 atau 2 hari/minggu)')
+                                ->options([
+                                    'Senin' => 'Senin',
+                                    'Selasa' => 'Selasa',
+                                    'Rabu' => 'Rabu',
+                                    'Kamis' => 'Kamis',
+                                    'Jumat' => 'Jumat',
+                                    'Sabtu' => 'Sabtu',
+                                    'Minggu' => 'Minggu',
+                                ])
+                                ->multiple()
+                                ->minItems(1)
+                                ->maxItems(2)
+                                ->inline()
+                                ->required()
+                                ->visibleOn('create')
+                                ->columnSpanFull(),
                             Forms\Components\Select::make('day')
                                 ->label('Hari')
                                 ->options([
@@ -97,6 +115,7 @@ class ScheduleResource extends Resource
                                 ])
                                 ->native(false)
                                 ->required()
+                                ->visibleOn('edit')
                                 ->columnSpanFull(),
                             Forms\Components\TimePicker::make('start_time')
                                 ->label('Jam Mulai')
